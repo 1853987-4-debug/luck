@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tuck Shop Mega Lottery &amp; 2,500-Player Football Pack Opener</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts: Inter & Oswald -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #060913;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-sport {
+            font-family: 'Oswald', sans-serif;
+            letter-spacing: 0.03em;
+        }
+        .bg-stadium-grid {
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 40%),
+                radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.14), transparent 42%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+        .foil-pack {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 30%, #b45309 68%, #f59e0b 100%);
+            box-shadow: 0 25px 55px -12px rgba(245, 158, 11, 0.4), inset 0 1px 1px rgba(255,255,255,0.45);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        .foil-pack::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -75%;
+            width: 55%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.35), transparent);
+            transform: rotate(25deg);
+            animation: foilSweep 3.5s infinite ease-in-out;
+            pointer-events: none;
+        }
+        @keyframes foilSweep {
+            0% { left: -75%; }
+            50%, 100% { left: 140%; }
+        }
+        .pack-shaking {
+            animation: packShake 0.18s infinite alternate ease-in-out;
+        }
+        @keyframes packShake {
+            0% { transform: rotate(-2.5deg) scale(1.03); }
+            100% { transform: rotate(2.5deg) scale(1.05); }
+        }
+        .tier-LEGENDARY {
+            background: linear-gradient(145deg, #271a03 0%, #78350f 45%, #f59e0b 100%);
+            border: 2px solid #fde68a;
+            box-shadow: 0 0 28px rgba(245, 158, 11, 0.45);
+        }
+        .tier-MYTHIC {
+            background: linear-gradient(145deg, #2a0815 0%, #881337 50%, #f43f5e 100%);
+            border: 2px solid #fda4af;
+            box-shadow: 0 0 22px rgba(244, 63, 94, 0.35);
+        }
+        .tier-EPIC {
+            background: linear-gradient(145deg, #1e1035 0%, #581c87 55%, #a855f7 100%);
+            border: 2px solid #d8b4fe;
+        }
+        .tier-SUPERRARE {
+            background: linear-gradient(145deg, #082032 0%, #0369a1 55%, #38bdf8 100%);
+            border: 2px solid #bae6fd;
+        }
+        .tier-RARE {
+            background: linear-gradient(145deg, #06281e 0%, #065f46 55%, #10b981 100%);
+            border: 2px solid #a7f3d0;
+        }
+        .card-pop {
+            animation: cardPopIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes cardPopIn {
+            0% { opacity: 0; transform: translateY(18px) scale(0.92); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-stadium-grid min-h-screen flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- LOGIN OVERLAY (USERNAME & PASSWORD = USERNAME)            -->
+    <!-- ========================================================= -->
+    <div id="login-overlay" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-3xl shadow-lg shadow-amber-500/25 mb-4">
+                🏆
+            </div>
+            <h2 class="font-sport text-3xl font-bold text-white uppercase tracking-wide">
+                Player &amp; Admin Login
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 mb-6">
+                Accounts: <strong class="text-amber-300">yang</strong> (Admin) or <strong class="text-sky-300">george</strong> (Player).<br/>
+                Password is the <strong class="text-emerald-300">same as your username</strong>.
+            </p>
+
+            <!-- Quick Fill Buttons -->
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <button type="button" onclick="quickFillLogin('yang')" class="p-3.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-extrabold text-sm flex flex-col items-center gap-1 transition cursor-pointer">
+                    <span class="text-2xl">🦁</span>
+                    <span>yang (Admin)</span>
+                </button>
+                <button type="button" onclick="quickFillLogin('george')" class="p-3.5 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-300 font-extrabold text-sm flex flex-col items-center gap-1 transition cursor-pointer">
+                    <span class="text-2xl">🦅</span>
+                    <span>george (Player)</span>
+                </button>
+            </div>
+
+            <!-- Username & Password Form -->
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-3 text-left">
+                <div>
+                    <label for="login-username-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Username
+                    </label>
+                    <input
+                        id="login-username-input"
+                        type="text"
+                        placeholder="Enter yang or george..."
+                        autocomplete="off"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-white font-bold text-sm"
+                    />
+                </div>
+                <div>
+                    <label for="login-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Password
+                    </label>
+                    <input
+                        id="login-password-input"
+                        type="password"
+                        placeholder="Same as username..."
+                        autocomplete="off"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-white font-bold text-sm"
+                    />
+                </div>
+                <p id="login-error-msg" class="hidden text-xs font-bold text-rose-400">
+                    Invalid username or password! Password must match your username (yang / george).
+                </p>
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-black text-sm shadow-lg shadow-indigo-500/25 transition cursor-pointer">
+                    Sign In →
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Navigation & Wallet Bar -->
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-2xl shadow-lg shadow-amber-500/20">
+                    🏆
+                </div>
+                <div>
+                    <h1 class="font-sport text-xl sm:text-2xl font-bold tracking-wide text-white uppercase leading-none">
+                        Dual Mega Draw Arena
+                    </h1>
+                    <p id="header-roster-subtitle" class="text-xs text-slate-400 mt-0.5">Tuck Shop Lottery &amp; 2,500-Player Football Packs</p>
+                </div>
+            </div>
+
+            <!-- Active User, Admin Panel Button, Wallet, Daily Check-In (1x/day), Sound & Binder Controls -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Active User Pill + Switch Button -->
+                <div class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 flex items-center gap-2">
+                    <span id="active-user-avatar" class="text-base">🦁</span>
+                    <div>
+                        <span id="active-user-role-label" class="text-[10px] uppercase tracking-wider text-amber-400 font-bold block leading-none">ADMIN</span>
+                        <span id="active-username-label" class="text-xs sm:text-sm font-black text-white uppercase">yang</span>
+                    </div>
+                    <button onclick="openLoginModal()" class="ml-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300 border border-slate-600 cursor-pointer" title="Switch Account">
+                        Switch
+                    </button>
+                </div>
+
+                <!-- Admin Panel Button (Only Visible for yang) -->
+                <button id="admin-panel-btn" onclick="openAdminModal()" class="hidden px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 active:scale-95 text-white font-extrabold text-xs sm:text-sm items-center gap-1.5 shadow-lg shadow-rose-500/20 transition cursor-pointer">
+                    <span>⚙️</span>
+                    <span>Admin Panel</span>
+                </button>
+
+                <!-- Wallet Display -->
+                <div class="px-3.5 py-2 rounded-xl bg-slate-900 border border-emerald-500/40 flex items-center gap-2 shadow-inner">
+                    <span class="text-base">💵</span>
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 block leading-none">Balance</span>
+                        <span id="wallet-balance" class="text-sm sm:text-base font-black text-emerald-400">$500</span>
+                    </div>
+                </div>
+
+                <!-- Once-Per-Day Check-In Button -->
+                <button id="checkin-btn" onclick="claimDailyCheckIn()" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                    <span id="checkin-icon">📅</span>
+                    <span id="checkin-label">Check-In +$500</span>
+                </button>
+
+                <!-- Collection Binder Button -->
+                <button onclick="openBinderModal()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 active:scale-95 text-white font-bold text-xs sm:text-sm flex items-center gap-2 border border-indigo-400/30 transition cursor-pointer">
+                    <span>📒</span>
+                    <span>Binder</span>
+                    <span id="binder-count-badge" class="px-2 py-0.5 text-[11px] rounded-full bg-indigo-950 text-indigo-200 font-extrabold">0/2500</span>
+                </button>
+
+                <!-- Audio Toggle -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm transition cursor-pointer" title="Toggle Sound">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mode Switcher Tabs -->
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-5">
+        <div class="grid grid-cols-2 gap-3 p-1.5 bg-slate-900/90 border border-slate-800 rounded-2xl max-w-xl mx-auto shadow-xl">
+            <button id="tab-tuckshop" onclick="switchMode('tuckshop')" class="py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-lg">
+                <span>🍿</span>
+                <span>1. Tuck Shop Draw (10s)</span>
+            </button>
+            <button id="tab-football" onclick="switchMode('football')" class="py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-800/70">
+                <span>⚽</span>
+                <span>2. Football Card Packs (5s)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
+
+        <!-- ========================================================= -->
+        <!-- SECTION 1: TUCK SHOP MEGA LOTTERY (10-SECOND DRAW)         -->
+        <!-- ========================================================= -->
+        <section id="section-tuckshop" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left 7 Cols: Stage & Controls -->
+            <div class="lg:col-span-7 bg-slate-900/85 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <div>
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            Free School Event • 10s Draw
+                        </span>
+                        <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white uppercase mt-2">
+                            Tuck Shop Mega Lottery
+                        </h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block">Total Tuck Spins</span>
+                        <span id="tuck-total-spins" class="text-xl font-black text-amber-400">0</span>
+                    </div>
+                </div>
+
+                <!-- 10-Second Roulette Stage -->
+                <div class="relative rounded-3xl bg-slate-950 border-2 border-slate-800 p-6 sm:p-8 text-center overflow-hidden mb-6">
+                    <div id="tuck-countdown-badge" class="hidden mb-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold text-sm">
+                        <span>⏱️ Drawing:</span>
+                        <span id="tuck-timer-text">10.0s</span>
+                    </div>
+
+                    <!-- Highlighted Prize Display Box -->
+                    <div id="tuck-stage-card" class="mx-auto max-w-md rounded-2xl p-6 bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700 transition-all duration-150">
+                        <div id="tuck-stage-emoji" class="text-6xl mb-3">🎁</div>
+                        <h3 id="tuck-stage-title" class="text-xl sm:text-2xl font-black text-white">
+                            Ready to Spin!
+                        </h3>
+                        <p id="tuck-stage-desc" class="text-xs sm:text-sm text-slate-400 mt-1.5">
+                            40% total win rate! Press below to start the 10-second draw.
+                        </p>
+                    </div>
+
+                    <!-- 10-Second Progress Bar -->
+                    <div id="tuck-progress-wrap" class="hidden max-w-md mx-auto mt-5">
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="tuck-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-all duration-75" style="width: 0%"></div>
+                        </div>
+                        <button onclick="skipTuckDraw()" class="mt-3 px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 cursor-pointer">
+                            ⏩ Skip 10s Animation
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="btn-tuck-1" onclick="startTuckDraw(1)" class="py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-black text-base shadow-lg shadow-amber-500/25 transition cursor-pointer">
+                        🎰 1x Tuck Shop Draw (10s)
+                    </button>
+                    <button id="btn-tuck-5" onclick="startTuckDraw(5)" class="py-4 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-extrabold text-base border border-slate-700 transition cursor-pointer">
+                        ⚡ 5x Multi-Draw (10s)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right 5 Cols: Odds & Recent History -->
+            <div class="lg:col-span-5 space-y-6">
+                <!-- Prize Odds Table -->
+                <div class="bg-slate-900/85 border border-slate-800 rounded-3xl p-6 shadow-xl">
+                    <h3 class="text-base font-extrabold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <span>📊</span> Official Tuck Shop Odds
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-500/10 border border-amber-400/40">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">👑</span>
+                                <div>
+                                    <p class="font-extrabold text-amber-300">All-Year Free Food VIP Pass</p>
+                                    <p class="text-xs text-amber-200/70">Unlimited Tuck Shop for 1 Year</p>
+                                </div>
+                            </div>
+                            <span class="font-black text-amber-300 bg-amber-500/20 px-2.5 py-1 rounded-lg">0.01%</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/40">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🎟️</span>
+                                <div>
+                                    <p class="font-extrabold text-emerald-300">Tuck Shop Access Voucher</p>
+                                    <p class="text-xs text-emerald-200/70">Instant Entry &amp; Snack Pass</p>
+                                </div>
+                            </div>
+                            <span class="font-black text-emerald-300 bg-emerald-500/20 px-2.5 py-1 rounded-lg">39.99%</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-800/80 border border-slate-700">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">🍀</span>
+                                <div>
+                                    <p class="font-bold text-slate-200">Thanks for Participating</p>
+                                    <p class="text-xs text-slate-400">Better luck on your next spin!</p>
+                                </div>
+                            </div>
+                            <span class="font-bold text-slate-300 bg-slate-700/70 px-2.5 py-1 rounded-lg">60.0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Tuck Shop History -->
+                <div class="bg-slate-900/85 border border-slate-800 rounded-3xl p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-extrabold text-white uppercase tracking-wider">Recent Tuck Results</h3>
+                        <span id="tuck-win-counter" class="text-xs font-bold text-emerald-400">0 Wins</span>
+                    </div>
+                    <div id="tuck-history-list" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs">
+                        <p class="text-slate-500 text-center py-6">No spins recorded yet.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 2: FOOTBALL STAR CARD PACK OPENER (5-SECOND DRAW)  -->
+        <!-- ========================================================= -->
+        <section id="section-football" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left 7 Cols: Foil Card Pack Stage -->
+            <div class="lg:col-span-7 bg-slate-900/85 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <div>
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            2,500-Player Historic &amp; Modern Roster • $10 / Pack
+                        </span>
+                        <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white uppercase mt-2">
+                            Football Star Card Packs
+                        </h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block">Packs Opened</span>
+                        <span id="pack-total-opened" class="text-xl font-black text-indigo-400">0</span>
+                    </div>
+                </div>
+
+                <!-- Interactive Foil Pack Visual -->
+                <div class="relative rounded-3xl bg-slate-950 border-2 border-slate-800 p-6 sm:p-8 flex flex-col items-center justify-center mb-6">
+                    <!-- 5-Second Pack Opening Overlay Status -->
+                    <div id="pack-status-banner" class="hidden mb-4 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 font-extrabold text-xs sm:text-sm flex items-center gap-2">
+                        <span id="pack-phase-label">⚡ Charging Foil Seal...</span>
+                        <span id="pack-timer-text">5.0s</span>
+                    </div>
+
+                    <!-- Foil Pack Card -->
+                    <div id="foil-pack-visual" onclick="openFootballPacks(1)" class="foil-pack w-56 sm:w-64 h-80 sm:h-88 rounded-3xl border-2 border-amber-300/70 p-5 flex flex-col justify-between items-center text-center cursor-pointer select-none hover:scale-[1.02]">
+                        <div class="w-full flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-amber-200/90">
+                            <span>ALL-TIME EDITION</span>
+                            <span>2026</span>
+                        </div>
+
+                        <div class="my-auto">
+                            <div class="w-20 h-20 mx-auto rounded-full bg-slate-950/60 border-2 border-amber-300/80 flex items-center justify-center text-4xl shadow-xl mb-3">
+                                ⚽
+                            </div>
+                            <h3 class="font-sport text-2xl font-bold text-white uppercase tracking-wide drop-shadow">
+                                STAR WALKOUT PACK
+                            </h3>
+                            <p class="text-[11px] text-amber-100/90 mt-1 font-semibold">
+                                2,500 Footballers • 500 Per Tier
+                            </p>
+                        </div>
+
+                        <div class="w-full pt-3 border-t border-white/20 flex items-center justify-between text-xs font-extrabold text-white">
+                            <span>TAP TO RIP</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-slate-950/70 text-amber-300">$10</span>
+                        </div>
+                    </div>
+
+                    <!-- 5-Second Progress & Skip -->
+                    <div id="pack-progress-wrap" class="hidden w-full max-w-xs mt-5 text-center">
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="pack-progress-bar" class="h-full bg-gradient-to-r from-indigo-400 via-purple-500 to-amber-400 transition-all duration-75" style="width: 0%"></div>
+                        </div>
+                        <button onclick="skipPackAnimation()" class="mt-3 px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700 cursor-pointer">
+                            ⏩ Skip 5s Walkout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pack Purchase Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <button id="btn-pack-1" onclick="openFootballPacks(1)" class="py-4 px-5 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 active:scale-95 text-white font-black text-base shadow-lg shadow-indigo-500/25 transition cursor-pointer">
+                        📦 Open 1 Pack ($10)
+                    </button>
+                    <button id="btn-pack-5" onclick="openFootballPacks(5)" class="py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 active:scale-95 text-slate-950 font-black text-base shadow-lg shadow-amber-500/25 transition cursor-pointer">
+                        🔥 Open 5x Bundle ($50)
+                    </button>
+                </div>
+
+                <!-- Quick Economy Helper Row -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="checkin-btn-secondary" onclick="claimDailyCheckIn()" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition cursor-pointer">
+                        📅 Daily Check-In (+$500)
+                    </button>
+                    <button onclick="openBinderModal()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition cursor-pointer">
+                        💰 Sell Duplicate Cards in Binder
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right 5 Cols: 2,500-Player Odds Table & Sell Values -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-slate-900/85 border border-slate-800 rounded-3xl p-6 shadow-xl">
+                    <h3 class="text-base font-extrabold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <span>📊</span> 2,500-Player Pack Drop Rates
+                    </h3>
+                    <div class="space-y-2.5 text-sm">
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-500/10 border border-amber-400/40">
+                            <div>
+                                <span id="odds-title-LEGENDARY" class="font-extrabold text-amber-300">👑 Legendary (500 Players)</span>
+                                <p class="text-[11px] text-amber-200/75">All-Time GOATs &amp; History Icons • Sell: <strong class="text-emerald-300">$600</strong></p>
+                            </div>
+                            <span id="odds-badge-LEGENDARY" class="font-black text-amber-300 bg-amber-500/20 px-2.5 py-1 rounded-lg">0.05%</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-rose-500/10 border border-rose-500/35">
+                            <div>
+                                <span id="odds-title-MYTHIC" class="font-extrabold text-rose-300">🔥 Mythic (500 Players)</span>
+                                <p class="text-[11px] text-slate-300">Historic &amp; Modern Club Legends • Sell: <strong class="text-emerald-300">$300</strong></p>
+                            </div>
+                            <span id="odds-badge-MYTHIC" class="font-black text-rose-300 bg-rose-500/20 px-2.5 py-1 rounded-lg">0.20%</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-purple-500/10 border border-purple-500/35">
+                            <div>
+                                <span id="odds-title-EPIC" class="font-extrabold text-purple-300">⚡ Epic (500 Players)</span>
+                                <p class="text-[11px] text-slate-300">Classic &amp; World-Class Stars • Sell: <strong class="text-emerald-300">$150</strong></p>
+                            </div>
+                            <span id="odds-badge-EPIC" class="font-black text-purple-300 bg-purple-500/20 px-2.5 py-1 rounded-lg">3.75%</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-sky-500/10 border border-sky-500/35">
+                            <div>
+                                <span id="odds-title-SUPERRARE" class="font-extrabold text-sky-300">💎 Super Rare (500 Players)</span>
+                                <p class="text-[11px] text-slate-300">First-Team &amp; Cult Heroes • Sell: <strong class="text-emerald-300">$80</strong></p>
+                            </div>
+                            <span id="odds-badge-SUPERRARE" class="font-black text-sky-300 bg-sky-500/20 px-2.5 py-1 rounded-lg">16.0%</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/35">
+                            <div>
+                                <span id="odds-title-RARE" class="font-extrabold text-emerald-300">🌱 Rare (500 Players)</span>
+                                <p class="text-[11px] text-slate-300">U16–U21 Academy &amp; Rising Talents • Sell: <strong class="text-emerald-300">$40</strong></p>
+                            </div>
+                            <span id="odds-badge-RARE" class="font-black text-emerald-300 bg-emerald-500/20 px-2.5 py-1 rounded-lg">80.0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Binder Progress Card -->
+                <div class="bg-slate-900/85 border border-slate-800 rounded-3xl p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-extrabold text-white uppercase tracking-wider">Collection Completion</h3>
+                        <span id="sidebar-completion-text" class="text-xs font-extrabold text-indigo-300">0 / 2,500 (0.0%)</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-3">
+                        <div id="sidebar-completion-bar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p class="text-xs text-slate-400">
+                        Duplicates stack automatically! Open your Binder anytime to sell extra copies for cash.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: TUCK SHOP RESULT MODAL                           -->
+    <!-- ========================================================= -->
+    <div id="tuck-result-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-center">
+            <h3 class="font-sport text-2xl sm:text-3xl font-bold text-white uppercase mb-1">Tuck Shop Draw Result</h3>
+            <p class="text-xs text-slate-400 mb-5">Official verified outcome</p>
+
+            <div id="tuck-modal-items" class="space-y-3 max-h-80 overflow-y-auto mb-6"></div>
+
+            <button onclick="closeTuckModal()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-base cursor-pointer">
+                Awesome, Continue!
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: PACK WALKOUT REVEAL & INSTANT SELL MODAL         -->
+    <!-- ========================================================= -->
+    <div id="pack-reveal-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                    <h3 class="font-sport text-2xl sm:text-3xl font-bold text-white uppercase">Walkout Pack Reveal</h3>
+                    <p class="text-xs text-slate-400">Keep cards in your Binder or sell unwanted players immediately for cash</p>
+                </div>
+                <div class="px-3.5 py-2 rounded-xl bg-slate-950 border border-emerald-500/40 text-xs font-bold text-emerald-400">
+                    Wallet: <span id="modal-wallet-display">$500</span>
+                </div>
+            </div>
+
+            <div id="pack-reveal-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 overflow-y-auto pr-1 py-2 flex-1"></div>
+
+            <div class="mt-5 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-end gap-3">
+                <button onclick="sellAllRevealedCards()" id="btn-sell-all-revealed" class="px-5 py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-extrabold text-xs sm:text-sm cursor-pointer">
+                    💰 Sell All Pulled Cards
+                </button>
+                <button onclick="closePackRevealModal()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm cursor-pointer">
+                    Done &amp; Keep Remaining
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: 2,500-PLAYER COLLECTION BINDER & SELL MARKET     -->
+    <!-- ========================================================= -->
+    <div id="binder-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-5xl w-full p-6 sm:p-8 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <h3 class="font-sport text-2xl sm:text-3xl font-bold text-white uppercase">2,500-Player Collection Binder</h3>
+                    <p id="binder-subtitle" class="text-xs text-slate-400">Collected: 0 / 2,500 Unique Players</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="sellAllDuplicates()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 font-extrabold text-xs cursor-pointer">
+                        💰 Sell All Extra Duplicates
+                    </button>
+                    <button onclick="closeBinderModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer">
+                        ✕ Close
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Tabs & Search Input -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                    <button onclick="setBinderFilter('OWNED')" id="filter-OWNED" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white cursor-pointer">Owned Only</button>
+                    <button onclick="setBinderFilter('ALL')" id="filter-ALL" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 cursor-pointer">All Roster</button>
+                    <button onclick="setBinderFilter('LEGENDARY')" id="filter-LEGENDARY" class="px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 cursor-pointer">👑 Legendary</button>
+                    <button onclick="setBinderFilter('MYTHIC')" id="filter-MYTHIC" class="px-3 py-1.5 rounded-lg bg-slate-800 text-rose-300 cursor-pointer">🔥 Mythic</button>
+                    <button onclick="setBinderFilter('EPIC')" id="filter-EPIC" class="px-3 py-1.5 rounded-lg bg-slate-800 text-purple-300 cursor-pointer">⚡ Epic</button>
+                    <button onclick="setBinderFilter('SUPERRARE')" id="filter-SUPERRARE" class="px-3 py-1.5 rounded-lg bg-slate-800 text-sky-300 cursor-pointer">💎 Super Rare</button>
+                    <button onclick="setBinderFilter('RARE')" id="filter-RARE" class="px-3 py-1.5 rounded-lg bg-slate-800 text-emerald-300 cursor-pointer">🌱 Rare</button>
+                </div>
+                <input
+                    id="binder-search-input"
+                    type="text"
+                    oninput="renderBinderGrid()"
+                    placeholder="Search player or club..."
+                    class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500 w-full sm:w-52"
+                />
+            </div>
+
+            <div id="binder-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 overflow-y-auto pr-1 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 4: ADMIN CONTROL PANEL (yang ONLY)                  -->
+    <!-- ========================================================= -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-5xl w-full p-6 sm:p-8 shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-600 flex items-center justify-center text-2xl shadow-lg">
+                        ⚙️
+                    </div>
+                    <div>
+                        <h3 class="font-sport text-2xl sm:text-3xl font-bold text-white uppercase">Admin Control Panel (yang)</h3>
+                        <p class="text-xs text-slate-400">Edit Pack Drop Probabilities, Promote/Demote Player Rarities, Add or Delete Players</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer">
+                    ✕ Close Admin
+                </button>
+            </div>
+
+            <!-- Admin Sub-Tabs -->
+            <div class="flex flex-wrap gap-2 mb-5 border-b border-slate-800 pb-3">
+                <button id="admin-tab-odds" onclick="switchAdminTab('odds')" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">
+                    🎲 1. Edit Drop Rates (機率)
+                </button>
+                <button id="admin-tab-players" onclick="switchAdminTab('players')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm cursor-pointer">
+                    ⚽ 2. Manage / Promote / Delete Players
+                </button>
+                <button id="admin-tab-add" onclick="switchAdminTab('add')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm cursor-pointer">
+                    ➕ 3. Add New Player
+                </button>
+                <button id="admin-tab-gift" onclick="switchAdminTab('gift')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm cursor-pointer">
+                    🎁 4. Gift Card to george
+                </button>
+            </div>
+
+            <!-- TAB 1: EDIT PROBABILITIES -->
+            <div id="admin-view-odds" class="overflow-y-auto pr-1 space-y-4 flex-1">
+                <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h4 class="font-extrabold text-white text-sm uppercase">Football Pack Rarity Probabilities (%)</h4>
+                        <span id="admin-odds-sum-badge" class="px-3 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                            Total: 100.00%
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/40">
+                            <label class="block text-xs font-extrabold text-amber-300 mb-1">👑 Legendary (%)</label>
+                            <input id="admin-rate-LEGENDARY" type="number" step="0.01" min="0" max="100" oninput="updateAdminOddsSum()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-black text-sm" />
+                        </div>
+                        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-400/40">
+                            <label class="block text-xs font-extrabold text-rose-300 mb-1">🔥 Mythic (%)</label>
+                            <input id="admin-rate-MYTHIC" type="number" step="0.01" min="0" max="100" oninput="updateAdminOddsSum()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-black text-sm" />
+                        </div>
+                        <div class="p-3 rounded-xl bg-purple-500/10 border border-purple-400/40">
+                            <label class="block text-xs font-extrabold text-purple-300 mb-1">⚡ Epic (%)</label>
+                            <input id="admin-rate-EPIC" type="number" step="0.01" min="0" max="100" oninput="updateAdminOddsSum()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-black text-sm" />
+                        </div>
+                        <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/40">
+                            <label class="block text-xs font-extrabold text-sky-300 mb-1">💎 Super Rare (%)</label>
+                            <input id="admin-rate-SUPERRARE" type="number" step="0.01" min="0" max="100" oninput="updateAdminOddsSum()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-black text-sm" />
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/40">
+                            <label class="block text-xs font-extrabold text-emerald-300 mb-1">🌱 Rare (%)</label>
+                            <input id="admin-rate-RARE" type="number" step="0.01" min="0" max="100" oninput="updateAdminOddsSum()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-black text-sm" />
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center gap-3">
+                        <button onclick="saveAdminOdds()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">
+                            💾 Save Drop Rates
+                        </button>
+                        <button onclick="resetAdminOddsDefault()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs cursor-pointer">
+                            ↺ Reset Default (0.05 / 0.20 / 3.75 / 16 / 80)
+                        </button>
+                        <button onclick="setAdminGodModeOdds()" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-bold text-xs cursor-pointer">
+                            👑 Boost Legendary Preset (25% Each Top Tier)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: MANAGE / PROMOTE / DELETE PLAYERS -->
+            <div id="admin-view-players" class="hidden overflow-y-auto pr-1 flex-1 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                        <button onclick="setAdminPlayerFilter('ALL')" id="adm-filter-ALL" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 cursor-pointer">All</button>
+                        <button onclick="setAdminPlayerFilter('LEGENDARY')" id="adm-filter-LEGENDARY" class="px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 cursor-pointer">Legendary</button>
+                        <button onclick="setAdminPlayerFilter('MYTHIC')" id="adm-filter-MYTHIC" class="px-3 py-1.5 rounded-lg bg-slate-800 text-rose-300 cursor-pointer">Mythic</button>
+                        <button onclick="setAdminPlayerFilter('EPIC')" id="adm-filter-EPIC" class="px-3 py-1.5 rounded-lg bg-slate-800 text-purple-300 cursor-pointer">Epic</button>
+                        <button onclick="setAdminPlayerFilter('SUPERRARE')" id="adm-filter-SUPERRARE" class="px-3 py-1.5 rounded-lg bg-slate-800 text-sky-300 cursor-pointer">Super Rare</button>
+                        <button onclick="setAdminPlayerFilter('RARE')" id="adm-filter-RARE" class="px-3 py-1.5 rounded-lg bg-slate-800 text-emerald-300 cursor-pointer">Rare</button>
+                    </div>
+                    <input
+                        id="admin-player-search"
+                        type="text"
+                        oninput="renderAdminPlayerList()"
+                        placeholder="Search player name or club..."
+                        class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 w-full sm:w-64"
+                    />
+                </div>
+                <div id="admin-player-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+            </div>
+
+            <!-- TAB 3: ADD NEW PLAYER -->
+            <div id="admin-view-add" class="hidden overflow-y-auto pr-1 flex-1">
+                <form onsubmit="handleAdminAddPlayer(event)" class="p-5 rounded-2xl bg-slate-950/80 border border-slate-800 max-w-xl space-y-4">
+                    <h4 class="font-extrabold text-white text-sm uppercase">Create &amp; Add Custom Footballer</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Player Name *</label>
+                            <input id="add-player-name" type="text" required placeholder="e.g., Yang Junior" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-bold" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Club / Era *</label>
+                            <input id="add-player-club" type="text" required placeholder="e.g., Real Madrid / Icon" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-bold" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Position *</label>
+                            <select id="add-player-pos" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-bold">
+                                <option value="ST">ST</option>
+                                <option value="CF">CF</option>
+                                <option value="LW">LW</option>
+                                <option value="RW">RW</option>
+                                <option value="CAM">CAM</option>
+                                <option value="CM">CM</option>
+                                <option value="CDM">CDM</option>
+                                <option value="LB">LB</option>
+                                <option value="RB">RB</option>
+                                <option value="CB">CB</option>
+                                <option value="GK">GK</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Overall Rating (OVR) *</label>
+                            <input id="add-player-ovr" type="number" min="50" max="99" value="90" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-bold" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Rarity Tier *</label>
+                        <select id="add-player-tier" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-bold">
+                            <option value="RARE">🌱 Rare (Sell: $40)</option>
+                            <option value="SUPERRARE">💎 Super Rare (Sell: $80)</option>
+                            <option value="EPIC">⚡ Epic (Sell: $150)</option>
+                            <option value="MYTHIC">🔥 Mythic (Sell: $300)</option>
+                            <option value="LEGENDARY">👑 Legendary (Sell: $600)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm cursor-pointer">
+                        ➕ Add Player to Database
+                    </button>
+                </form>
+            </div>
+
+            <!-- TAB 4: GIFT MISSING CARD TO GEORGE -->
+            <div id="admin-view-gift" class="hidden overflow-y-auto pr-1 flex-1 flex flex-col">
+                <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/35 mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h4 class="font-extrabold text-sky-300 text-sm">🎁 Send a Gift Card to george</h4>
+                        <p id="gift-george-stats" class="text-xs text-slate-300">Showing cards george does not own yet — click Gift to send directly to his Binder!</p>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+                        <input id="gift-only-missing-chk" type="checkbox" checked onchange="renderAdminGiftList()" class="rounded accent-sky-400 cursor-pointer" />
+                        <span>Only show cards george hasn't owned</span>
+                    </label>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                        <button onclick="setAdminGiftFilter('ALL')" id="gift-filter-ALL" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 cursor-pointer">All</button>
+                        <button onclick="setAdminGiftFilter('LEGENDARY')" id="gift-filter-LEGENDARY" class="px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 cursor-pointer">👑 Legendary</button>
+                        <button onclick="setAdminGiftFilter('MYTHIC')" id="gift-filter-MYTHIC" class="px-3 py-1.5 rounded-lg bg-slate-800 text-rose-300 cursor-pointer">🔥 Mythic</button>
+                        <button onclick="setAdminGiftFilter('EPIC')" id="gift-filter-EPIC" class="px-3 py-1.5 rounded-lg bg-slate-800 text-purple-300 cursor-pointer">⚡ Epic</button>
+                        <button onclick="setAdminGiftFilter('SUPERRARE')" id="gift-filter-SUPERRARE" class="px-3 py-1.5 rounded-lg bg-slate-800 text-sky-300 cursor-pointer">💎 Super Rare</button>
+                        <button onclick="setAdminGiftFilter('RARE')" id="gift-filter-RARE" class="px-3 py-1.5 rounded-lg bg-slate-800 text-emerald-300 cursor-pointer">🌱 Rare</button>
+                    </div>
+                    <input
+                        id="admin-gift-search"
+                        type="text"
+                        oninput="renderAdminGiftList()"
+                        placeholder="Search player to gift george..."
+                        class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400 w-full sm:w-64"
+                    />
+                </div>
+
+                <div id="admin-gift-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 transition-all duration-300 translate-y-4 opacity-0">
+        <div id="toast-content" class="px-5 py-3.5 rounded-2xl bg-slate-900/95 border border-emerald-400/60 text-white shadow-2xl flex items-center gap-3 text-sm font-bold backdrop-blur-md">
+            <span id="toast-icon">💰</span>
+            <span id="toast-message">Notification</span>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. MULTI-USER ACCOUNT STATE (yang = ADMIN, george = PLAYER)
+        //    PASSWORD = USERNAME FOR BOTH ACCOUNTS
+        // =====================================================================
+        const VALID_USERS = {
+            yang: { displayName: 'yang', password: 'yang', avatar: '🦁', isAdmin: true },
+            george: { displayName: 'george', password: 'george', avatar: '🦅', isAdmin: false }
+        };
+
+        let currentUser = 'yang';
+        let walletBalance = 500;
+        let soundEnabled = true;
+        let tuckTotalSpins = 0;
+        let tuckTotalWins = 0;
+        let packsTotalOpened = 0;
+
+        let tuckInterval = null;
+        let tuckSkipRequested = false;
+        let packInterval = null;
+        let packSkipRequested = false;
+
+        // Maps playerId -> owned count (supports duplicates)
+        let ownedCards = {};
+        let currentRevealedBatch = [];
+        let binderFilter = 'OWNED';
+        let adminPlayerFilter = 'ALL';
+        let adminGiftFilter = 'ALL';
+        // Editable Drop Rates (%) — Default: 0.05% / 0.20% / 3.75% / 16.0% / 80.0%
+        let packDropRates = {
+            LEGENDARY: 0.05,
+            MYTHIC: 0.20,
+            EPIC: 3.75,
+            SUPERRARE: 16.0,
+            RARE: 80.0
+        };
+
+        const TIER_META = {
+            LEGENDARY: { label: 'LEGENDARY', icon: '👑', sellPrice: 600, badgeBg: 'bg-amber-400 text-slate-950', defaultOvr: 97 },
+            MYTHIC:    { label: 'MYTHIC',    icon: '🔥', sellPrice: 300, badgeBg: 'bg-rose-500 text-white',      defaultOvr: 94 },
+            EPIC:      { label: 'EPIC',      icon: '⚡', sellPrice: 150, badgeBg: 'bg-purple-500 text-white',    defaultOvr: 90 },
+            SUPERRARE: { label: 'SUPER RARE',icon: '💎', sellPrice: 80,  badgeBg: 'bg-sky-400 text-slate-950',   defaultOvr: 85 },
+            RARE:      { label: 'RARE U19',  icon: '🌱', sellPrice: 40,  badgeBg: 'bg-emerald-400 text-slate-950', defaultOvr: 77 }
+        };
+
+        const ADMIN_SETTINGS_KEY = 'dual_draw_admin_config_v1';
+
+        function getUserStorageKey(username) {
+            return `dual_draw_profile_v2_${username}`;
+        }
+
+        function saveCurrentUserState() {
+            try {
+                const payload = {
+                    walletBalance,
+                    tuckTotalSpins,
+                    tuckTotalWins,
+                    packsTotalOpened,
+                    ownedCards
+                };
+                localStorage.setItem(getUserStorageKey(currentUser), JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function loadUserState(username) {
+            currentUser = username;
+            walletBalance = 500;
+            tuckTotalSpins = 0;
+            tuckTotalWins = 0;
+            packsTotalOpened = 0;
+            ownedCards = {};
+
+            try {
+                const raw = localStorage.getItem(getUserStorageKey(username));
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (typeof parsed.walletBalance === 'number') walletBalance = parsed.walletBalance;
+                    if (typeof parsed.tuckTotalSpins === 'number') tuckTotalSpins = parsed.tuckTotalSpins;
+                    if (typeof parsed.tuckTotalWins === 'number') tuckTotalWins = parsed.tuckTotalWins;
+                    if (typeof parsed.packsTotalOpened === 'number') packsTotalOpened = parsed.packsTotalOpened;
+                    if (parsed.ownedCards && typeof parsed.ownedCards === 'object') {
+                        // Clean any deleted player IDs
+                        Object.keys(parsed.ownedCards).forEach(idKey => {
+                            if (PLAYER_MAP[idKey]) ownedCards[idKey] = parsed.ownedCards[idKey];
+                        });
+                    }
+                }
+            } catch (e) {}
+
+            const profile = VALID_USERS[username];
+            document.getElementById('active-user-avatar').textContent = profile.avatar;
+            document.getElementById('active-username-label').textContent = profile.displayName;
+            const roleEl = document.getElementById('active-user-role-label');
+            const adminBtn = document.getElementById('admin-panel-btn');
+
+            if (profile.isAdmin) {
+                roleEl.textContent = 'ADMIN';
+                roleEl.className = 'text-[10px] uppercase tracking-wider text-amber-400 font-bold block leading-none';
+                adminBtn.classList.remove('hidden');
+                adminBtn.classList.add('flex');
+            } else {
+                roleEl.textContent = 'PLAYER';
+                roleEl.className = 'text-[10px] uppercase tracking-wider text-sky-400 font-bold block leading-none';
+                adminBtn.classList.add('hidden');
+                adminBtn.classList.remove('flex');
+            }
+
+            document.getElementById('tuck-total-spins').textContent = tuckTotalSpins;
+            document.getElementById('tuck-win-counter').textContent = `${tuckTotalWins} Wins`;
+            document.getElementById('pack-total-opened').textContent = packsTotalOpened;
+
+            updateWalletUI();
+            updateBinderBadge();
+            updateCheckInUI();
+        }
+
+        function quickFillLogin(username) {
+            document.getElementById('login-username-input').value = username;
+            document.getElementById('login-password-input').value = username;
+            attemptLogin(username, username);
+        }
+
+        function handleLoginSubmit(event) {
+            event.preventDefault();
+            const u = document.getElementById('login-username-input').value;
+            const p = document.getElementById('login-password-input').value;
+            attemptLogin(u, p);
+        }
+
+        function attemptLogin(usernameInput, passwordInput) {
+            const cleanUser = String(usernameInput || '').trim().toLowerCase();
+            const cleanPass = String(passwordInput || '').trim().toLowerCase();
+            const account = VALID_USERS[cleanUser];
+
+            if (!account || cleanPass !== account.password) {
+                document.getElementById('login-error-msg').classList.remove('hidden');
+                playTone(200, 'sawtooth', 0.2, 0.12);
+                return;
+            }
+
+            document.getElementById('login-error-msg').classList.add('hidden');
+            loadUserState(cleanUser);
+            document.getElementById('login-overlay').classList.add('hidden');
+            playCoinSound();
+            showToast(
+                account.isAdmin
+                    ? `Welcome Admin ${cleanUser}! Admin Panel unlocked.`
+                    : `Welcome ${cleanUser}! Logged in successfully.`,
+                account.avatar,
+                account.isAdmin ? 'border-amber-400' : 'border-sky-400'
+            );
+        }
+
+        function openLoginModal() {
+            document.getElementById('login-username-input').value = '';
+            document.getElementById('login-password-input').value = '';
+            document.getElementById('login-error-msg').classList.add('hidden');
+            document.getElementById('login-overlay').classList.remove('hidden');
+        }
+
+        // =====================================================================
+        // 2. 2,500-PLAYER FOOTBALL DATABASE (500 PER TIER, INCLUDING HISTORIC)
+        // =====================================================================
+        const BASE_ROSTER = {
+            LEGENDARY: [
+                ["Cristiano Ronaldo","Al Nassr / Real Madrid","ST",99],["Lionel Messi","Inter Miami / Barcelona","RW",99],["Pelé","Santos Icon (1958)","CAM",99],
+                ["Diego Maradona","Napoli Icon (1986)","CAM",99],["Johan Cruyff","Ajax Icon (1974)","CF",98],["Zinedine Zidane","Real Madrid Icon (2002)","CAM",98],
+                ["Ronaldo Nazário","Inter Icon (1998)","ST",98],["Ronaldinho","Barcelona Icon (2005)","LW",98],["Franz Beckenbauer","Bayern Icon (1974)","CB",98],
+                ["Paolo Maldini","AC Milan Icon (1994)","LB",97],["Thierry Henry","Arsenal Icon (2004)","ST",97],["Michel Platini","Juventus Icon (1984)","CAM",97],
+                ["Marco van Basten","AC Milan Icon (1989)","ST",97],["Eusébio","Benfica Icon (1966)","ST",97],["Alfredo Di Stéfano","Real Madrid Icon (1957)","CF",97],
+                ["Ferenc Puskás","Real Madrid Icon (1960)","ST",97],["Garrincha","Botafogo Icon (1962)","RW",96],["Lev Yashin","Dynamo Icon (1963)","GK",96],
+                ["Lothar Matthäus","Inter Icon (1990)","CM",96],["Franco Baresi","AC Milan Icon (1989)","CB",96],["Roberto Baggio","Juventus Icon (1993)","CF",96],
+                ["Zico","Flamengo Icon (1982)","CAM",96],["George Best","Man Utd Icon (1968)","RW",96],["Bobby Charlton","Man Utd Icon (1966)","CAM",96],
+                ["Gerd Müller","Bayern Icon (1972)","ST",96],["Ruud Gullit","AC Milan Icon (1988)","CM",96],["Xavi Hernández","Barcelona Icon (2011)","CM",95],
+                ["Andrés Iniesta","Barcelona Icon (2010)","CM",95],["Kylian Mbappé","Real Madrid","ST",95],["Erling Haaland","Man City","ST",95],
+                ["Frank Rijkaard","AC Milan Icon (1989)","CDM",96],["Karl-Heinz Rummenigge","Bayern Icon (1980)","ST",96],["Bobby Moore","West Ham Icon (1966)","CB",96],
+                ["Stanley Matthews","Blackpool Icon (1956)","RW",95],["Sócrates","Corinthians Icon (1982)","CAM",95],["Cafu","AC Milan Icon (2002)","RB",95],
+                ["Roberto Carlos","Real Madrid Icon (2002)","LB",95],["Gianluigi Buffon","Juventus Icon (2006)","GK",95],["Iker Casillas","Real Madrid Icon (2010)","GK",95],
+                ["Manuel Neuer","Bayern Munich (2014)","GK",95],["Giuseppe Meazza","Inter Icon (1938)","CF",96],["Sir Kenny Dalglish","Liverpool Icon (1983)","CF",96],
+                ["Denis Law","Man Utd Icon (1964)","ST",95],["Kevin Keegan","Hamburg Icon (1979)","CF",95],["Allan Simonsen","Gladbach Icon (1977)","RW",95],
+                ["Oleg Blokhin","Dynamo Kyiv Icon (1975)","LW",95],["Gianni Rivera","AC Milan Icon (1969)","CAM",95],["Sándor Kocsis","Barcelona Icon (1954)","ST",96],
+                ["Raymond Kopa","Real Madrid Icon (1958)","CAM",95],["Didi","Botafogo Icon (1958)","CM",95]
+            ],
+            MYTHIC: [
+                ["Wayne Rooney","Man Utd Icon (2008)","ST",94],["Steven Gerrard","Liverpool Icon (2005)","CM",94],["Frank Lampard","Chelsea Icon (2005)","CM",94],
+                ["Didier Drogba","Chelsea Icon (2010)","ST",94],["Eric Cantona","Man Utd Icon (1996)","CF",94],["Alan Shearer","Newcastle Icon (1996)","ST",94],
+                ["Dennis Bergkamp","Arsenal Icon (1998)","CF",94],["Patrick Vieira","Arsenal Icon (2004)","CDM",94],["Roy Keane","Man Utd Icon (1999)","CDM",94],
+                ["Paul Scholes","Man Utd Icon (2008)","CM",94],["David Beckham","Man Utd Icon (1999)","RM",93],["Kaká","AC Milan Icon (2007)","CAM",94],
+                ["Andrea Pirlo","Juventus Icon (2012)","CM",94],["Alessandro Nesta","AC Milan Icon (2003)","CB",94],["Fabio Cannavaro","Juventus Icon (2006)","CB",94],
+                ["Gennaro Gattuso","AC Milan Icon (2007)","CDM",93],["Sergio Ramos","Real Madrid Icon (2017)","CB",94],["Carles Puyol","Barcelona Icon (2009)","CB",94],
+                ["Fernando Hierro","Real Madrid Icon (2000)","CB",93],["Gerard Piqué","Barcelona Icon (2011)","CB",93],["Philipp Lahm","Bayern Icon (2013)","RB",94],
+                ["Alessandro Del Piero","Juventus Icon (1998)","CF",94],["Francesco Totti","AS Roma Icon (2001)","CF",94],["Raúl González","Real Madrid Icon (2002)","ST",94],
+                ["Luis Suárez","Barcelona Icon (2015)","ST",94],["Neymar Jr","Barcelona Icon (2015)","LW",94],["Robert Lewandowski","Bayern Icon (2020)","ST",94],
+                ["Luka Modrić","Real Madrid (2018)","CM",94],["Toni Kroos","Real Madrid Icon (2017)","CM",94],["Kevin De Bruyne","Man City (2023)","CAM",94],
+                ["Mohamed Salah","Liverpool (2018)","RW",94],["Vinícius Júnior","Real Madrid (2024)","LW",94],["Jude Bellingham","Real Madrid (2024)","CAM",94],
+                ["Rodri","Man City (2024)","CDM",94],["Harry Kane","Bayern Munich","ST",94],["Zlatan Ibrahimović","AC Milan Icon (2012)","ST",94],
+                ["Samuel Eto'o","Barcelona Icon (2009)","ST",93],["Rivaldo","Barcelona Icon (1999)","CAM",93],["Luís Figo","Real Madrid Icon (2000)","RW",93],
+                ["Romário","Barcelona Icon (1994)","ST",93],["Gabriel Batistuta","Fiorentina Icon (1998)","ST",93],["Hristo Stoichkov","Barcelona Icon (1994)","ST",93],
+                ["Pavel Nedvěd","Juventus Icon (2003)","LM",93],["Michael Laudrup","Barcelona Icon (1992)","CAM",93],["Gheorghe Hagi","Galatasaray Icon (1994)","CAM",93],
+                ["Ian Rush","Liverpool Icon (1984)","ST",93],["Peter Schmeichel","Man Utd Icon (1999)","GK",93],["Oliver Kahn","Bayern Icon (2002)","GK",93],
+                ["Edwin van der Sar","Man Utd Icon (2008)","GK",93],["Petr Čech","Chelsea Icon (2005)","GK",93]
+            ],
+            EPIC: [
+                ["Bukayo Saka","Arsenal","RW",91],["Cole Palmer","Chelsea","CAM",91],["Phil Foden","Man City","RW",91],
+                ["Declan Rice","Arsenal","CDM",91],["Martin Ødegaard","Arsenal","CAM",91],["William Saliba","Arsenal","CB",91],
+                ["Virgil van Dijk","Liverpool","CB",91],["Alisson Becker","Liverpool","GK",91],["Trent Alexander-Arnold","Liverpool","RB",90],
+                ["Son Heung-min","Tottenham","LW",90],["Bruno Fernandes","Man Utd","CAM",90],["Alexander Isak","Newcastle","ST",90],
+                ["Florian Wirtz","Bayer Leverkusen","CAM",91],["Jamal Musiala","Bayern Munich","CAM",91],["Lamine Yamal","Barcelona","RW",91],
+                ["Pedri","Barcelona","CM",90],["Raphinha","Barcelona","LW",90],["Gavi","Barcelona","CM",89],
+                ["Federico Valverde","Real Madrid","CM",91],["Thibaut Courtois","Real Madrid","GK",91],["Antonio Rüdiger","Real Madrid","CB",90],
+                ["Aurélien Tchouaméni","Real Madrid","CDM",89],["Eduardo Camavinga","Real Madrid","CM",89],["Rodrygo","Real Madrid","RW",90],
+                ["Lautaro Martínez","Inter Milan","ST",91],["Nicolò Barella","Inter Milan","CM",90],["Alessandro Bastoni","Inter Milan","CB",90],
+                ["Hakan Çalhanoğlu","Inter Milan","CDM",89],["Rafael Leão","AC Milan","LW",90],["Theo Hernández","AC Milan","LB",90],
+                ["Mike Maignan","AC Milan","GK",90],["Khvicha Kvaratskhelia","PSG","LW",90],["Victor Osimhen","Galatasaray","ST",90],
+                ["Achraf Hakimi","PSG","RB",90],["Ousmane Dembélé","PSG","RW",89],["Marquinhos","PSG","CB",89],
+                ["Gianluigi Donnarumma","PSG","GK",90],["Vitinha","PSG","CM",89],["Bernardo Silva","Man City","CM",90],
+                ["Rúben Dias","Man City","CB",90],["Joško Gvardiol","Man City","LB",89],["Ederson","Man City","GK",89],
+                ["Gabriel Magalhães","Arsenal","CB",90],["David Raya","Arsenal","GK",89],["Alexis Mac Allister","Liverpool","CM",89],
+                ["Luis Díaz","Liverpool","LW",89],["Dominik Szoboszlai","Liverpool","CAM",88],["Bruno Guimarães","Newcastle","CM",89],
+                ["Sandro Tonali","Newcastle","CM",88],["Anthony Gordon","Newcastle","LW",88]
+            ],
+            SUPERRARE: [
+                ["Diogo Dalot","Man Utd","RB",85],["Lisandro Martínez","Man Utd","CB",86],["Noussair Mazraoui","Man Utd","RB",85],
+                ["Manuel Ugarte","Man Utd","CDM",85],["Matthijs de Ligt","Man Utd","CB",86],["André Onana","Man Utd","GK",85],
+                ["Kai Havertz","Arsenal","CF",86],["Gabriel Martinelli","Arsenal","LW",86],["Leandro Trossard","Arsenal","LW",86],
+                ["Jurriën Timber","Arsenal","RB",86],["Ben White","Arsenal","RB",86],["Mikel Merino","Arsenal","CM",86],
+                ["Riccardo Calafiori","Arsenal","LB",85],["Cody Gakpo","Liverpool","LW",86],["Diogo Jota","Liverpool","ST",86],
+                ["Darwin Núñez","Liverpool","ST",85],["Ibrahima Konaté","Liverpool","CB",86],["Andrew Robertson","Liverpool","LB",86],
+                ["Curtis Jones","Liverpool","CM",84],["Ryan Gravenberch","Liverpool","CM",86],["Savinho","Man City","RW",85],
+                ["Jérémy Doku","Man City","LW",85],["Mateo Kovačić","Man City","CM",86],["Matheus Nunes","Man City","CM",84],
+                ["Manuel Akanji","Man City","CB",86],["John Stones","Man City","CB",86],["Kyle Walker","Man City","RB",85],
+                ["Pedro Neto","Chelsea","RW",85],["Noni Madueke","Chelsea","RW",84],["Levi Colwill","Chelsea","CB",84],
+                ["Wesley Fofana","Chelsea","CB",84],["Reece James","Chelsea","RB",86],["Marc Cucurella","Chelsea","LB",85],
+                ["Robert Sánchez","Chelsea","GK",83],["Dominic Solanke","Tottenham","ST",85],["Brennan Johnson","Tottenham","RW",84],
+                ["Pedro Porro","Tottenham","RB",86],["Destiny Udogie","Tottenham","LB",85],["Guglielmo Vicario","Tottenham","GK",86],
+                ["Pape Matar Sarr","Tottenham","CM",84],["Rodrigo Bentancur","Tottenham","CM",85],["Yves Bissouma","Tottenham","CDM",84],
+                ["Joelinton","Newcastle","CM",85],["Sven Botman","Newcastle","CB",85],["Tino Livramento","Newcastle","RB",84],
+                ["Lewis Hall","Newcastle","LB",84],["Nick Pope","Newcastle","GK",85],["Harvey Barnes","Newcastle","LW",84],
+                ["Amadou Onana","Aston Villa","CDM",85],["Youri Tielemans","Aston Villa","CM",85]
+            ],
+            RARE: [
+                ["Ethan Nwaneri","Arsenal U18","CAM",78],["Myles Lewis-Skelly","Arsenal U18","LB",77],["Max Dowman","Arsenal U16","CAM",74],
+                ["Ayden Heaven","Arsenal U19","CB",74],["Josh Nichols","Arsenal U19","RB",73],["Tommy Setford","Arsenal U19","GK",73],
+                ["Kobbie Mainoo","Man Utd U19","CM",81],["Alejandro Garnacho","Man Utd U20","LW",81],["Leny Yoro","Man Utd U19","CB",80],
+                ["Toby Collyer","Man Utd U20","CDM",75],["Harry Amass","Man Utd U18","LB",74],["Chido Obi-Martin","Man Utd U17","ST",75],
+                ["Sekou Koné","Man Utd U19","CDM",74],["Amad Diallo","Man Utd U21","RW",80],["Rico Lewis","Man City U20","RB",80],
+                ["Nico O'Reilly","Man City U19","CM",75],["Jahmai Simpson-Pusey","Man City U19","CB",74],["Divin Mubama","Man City U20","ST",74],
+                ["Oscar Bobb","Man City U21","RW",79],["James McAtee","Man City U21","CAM",78],["Trey Nyoni","Liverpool U18","CM",74],
+                ["Rio Ngumoha","Liverpool U17","LW",74],["Jayden Danns","Liverpool U19","ST",75],["Ben Doak","Liverpool U19","RW",76],
+                ["Stefan Bajčetić","Liverpool U20","CDM",77],["Conor Bradley","Liverpool U21","RB",79],["Jarell Quansah","Liverpool U21","CB",78],
+                ["Estêvão Willian","Chelsea U18","RW",79],["Kendry Páez","Chelsea U18","CAM",78],["Tyrique George","Chelsea U19","LW",74],
+                ["Josh Acheampong","Chelsea U19","RB",74],["Marc Guiu","Chelsea U19","ST",76],["Renato Veiga","Chelsea U21","CDM",77],
+                ["Roméo Lavia","Chelsea U20","CDM",79],["Archie Gray","Tottenham U19","CM",78],["Lucas Bergvall","Tottenham U19","CM",77],
+                ["Mikey Moore","Tottenham U18","LW",75],["Will Lankshear","Tottenham U19","ST",74],["Wilson Odobert","Tottenham U20","LW",78],
+                ["Pau Cubarsí","Barcelona U18","CB",81],["Héctor Fort","Barcelona U19","RB",76],["Marc Bernal","Barcelona U18","CDM",76],
+                ["Guille Fernández","Barcelona U17","CM",74],["Toni Fernández","Barcelona U17","CF",74],["Ansu Fati","Barcelona U21","LW",78],
+                ["Endrick","Real Madrid U18","ST",80],["Joan Martínez","Real Madrid U18","CB",74],["Chema Andrés","Real Madrid U19","CDM",73],
+                ["Gonzalo García","Real Madrid U20","ST",74],["Jacobo Ramón","Real Madrid U19","CB",74]
+            ]
+        };
+
+        // Procedural Historic & Global Footballer Name Pools so every tier has 500 distinct players (2,500 total)
+        const HISTORIC_FIRST_NAMES = [
+            "Giuseppe","Paolo","Franco","Roberto","Alessandro","Gianluca","Marco","Fabio","Dino","Gaetano",
+            "Giacinto","Sandro","Bruno","Claudio","Andrea","Christian","Filippo","Enzo","Daniele","Francesco",
+            "Michel","Jean-Pierre","Laurent","Marcel","Thierry","Patrick","Emmanuel","Lilian","Fabien","Bixente",
+            "Youri","David","Robert","Christophe","Sylvain","Éric","Raymond","Just","Marius","Alain",
+            "Franz","Gerd","Lothar","Karl-Heinz","Jürgen","Rudi","Andreas","Bastian","Miroslav","Oliver",
+            "Sepp","Paul","Günter","Uwe","Fritz","Helmut","Bernd","Matthias","Michael","Torsten",
+            "Johan","Marco","Ruud","Frank","Dennis","Ronald","Arjen","Wesley","Robin","Clarence",
+            "Edgar","Edwin","Patrick","Jaap","Giovanni","Philip","Marc","Rafael","Dirk","Klaas-Jan",
+            "Alfredo","Ferenc","Ladislao","Telmo","Paco","Luis","Emilio","Andoni","Fernando","Raúl",
+            "Iker","Carles","Xavi","Andrés","David","Cesc","Xabi","Sergio","Gerard","Joaquín",
+            "Pelé","Garrincha","Zico","Sócrates","Romário","Rivaldo","Ronaldo","Ronaldinho","Kaká","Cafu",
+            "Roberto","Jairzinho","Tostão","Rivellino","Falcão","Gérson","Nilton","Djalma","Bebeto","Dunga",
+            "Diego","Gabriel","Hernán","Juan","Javier","Ariel","Claudio","Daniel","Mario","Osvaldo",
+            "Ubaldo","Jorge","Esteban","Pablo","Gonzalo","Sergio","Carlos","Ángel","Walter","Martín",
+            "Bobby","Stanley","Duncan","Geoff","Gordon","Alan","Gary","Glenn","Bryan","Paul",
+            "Kenny","Graeme","Ian","John","Liam","George","Pat","Norman","Kevin","Trevor"
+        ];
+
+        const HISTORIC_LAST_NAMES = [
+            "Rossi","Baresi","Maldini","Zoff","Rivera","Facchetti","Scirea","Tardelli","Conti","Altobelli",
+            "Antognoni","Vieri","Inzaghi","Cannavaro","Nesta","Pirlo","Totti","Del Piero","Buffon","Gattuso",
+            "Platini","Papin","Blanc","Desailly","Henry","Vieira","Petit","Thuram","Barthez","Lizarazu",
+            "Djorkaeff","Trezeguet","Pires","Wiltord","Cantona","Kopa","Fontaine","Trésor","Giresse","Tigana",
+            "Beckenbauer","Müller","Matthäus","Rummenigge","Klinsmann","Völler","Brehme","Schweinsteiger","Klose","Kahn",
+            "Maier","Breitner","Netzer","Seeler","Walter","Rahn","Schuster","Sammer","Ballack","Frings",
+            "Cruyff","Van Basten","Gullit","Rijkaard","Bergkamp","Koeman","Robben","Sneijder","Van Persie","Seedorf",
+            "Davids","Van der Sar","Kluivert","Stam","Van Bronckhorst","Cocu","Overmars","Van der Vaart","Kuyt","Huntelaar",
+            "Di Stéfano","Puskás","Kubala","Zarra","Gento","Suárez","Butragueño","Zubizarreta","Hierro","Raúl",
+            "Casillas","Puyol","Xavi","Iniesta","Villa","Fàbregas","Alonso","Ramos","Piqué","Sánchez",
+            "Nascimento","Dos Santos","Coimbra","Sampaio","De Souza","Ferreira","Nazário","Moreira","Leite","Evangelista",
+            "Silva","Filho","Andrade","Pereira","Falcão","Oliveira","Santos","Gama","Gama-Filho","Bledorn",
+            "Maradona","Batistuta","Crespo","Riquelme","Zanetti","Ortega","Caniggia","Passarella","Kempes","Ardiles",
+            "Fillol","Valdano","Cambiasso","Aimar","Higuaín","Agüero","Tevez","Di María","Samuel","Demichelis",
+            "Charlton","Moore","Matthews","Edwards","Hurst","Banks","Shearer","Lineker","Hoddle","Robson",
+            "Gascoigne","Dalglish","Souness","Rush","Barnes","Brady","Best","Jennings","Hunter","Keegan"
+        ];
+
+        const TIER_ERA_CONFIG = {
+            LEGENDARY: { clubs: ["World XI Icon","Classic Madrid","Classic Milan","Classic Santos","Classic Ajax","Classic Bayern","Classic Barcelona","Classic Arsenal","Classic Man Utd","Classic Juventus"], eras: ["1958","1962","1966","1970","1974","1982","1986","1990","1994","1998","2002","2006"], minOvr: 95, maxOvr: 98 },
+            MYTHIC:    { clubs: ["Serie A Classic","Premier League Icon","La Liga Legend","Bundesliga Icon","Ligue 1 Icon","Copa América Legend","European Cup Icon"], eras: ["1978","1984","1988","1992","1996","2000","2004","2008","2012","2016"], minOvr: 92, maxOvr: 94 },
+            EPIC:      { clubs: ["Madrid Classic","London Star","Manchester Star","Munich Star","Milan Star","Turin Star","Paris Star","Lisbon Star","Amsterdam Star"], eras: ["1995","1999","2003","2007","2011","2015","2019","2023","2025"], minOvr: 88, maxOvr: 91 },
+            SUPERRARE: { clubs: ["Premier League Pro","La Liga Pro","Serie A Pro","Bundesliga Pro","Ligue 1 Pro","Eredivisie Pro","Liga Portugal Pro","MLS All-Star"], eras: ["2001","2005","2009","2013","2017","2021","2024","2026"], minOvr: 83, maxOvr: 87 },
+            RARE:      { clubs: ["Academy U17","Academy U18","Academy U19","Reserve U20","Youth Cup U18","NextGen U19","Prospect XI U17"], eras: ["U16","U17","U18","U19","U20"], minOvr: 72, maxOvr: 81 }
+        };
+
+        const POSITIONS = ["ST","CF","LW","RW","CAM","CM","CDM","LB","RB","CB","GK"];
+
+        const PLAYER_DATABASE = [];
+        const PLAYERS_BY_TIER = { LEGENDARY: [], MYTHIC: [], EPIC: [], SUPERRARE: [], RARE: [] };
+        const PLAYER_MAP = {};
+
+        let globalPlayerId = 1;
+        const TIER_ORDER = ['LEGENDARY', 'MYTHIC', 'EPIC', 'SUPERRARE', 'RARE'];
+
+        function rebuildTierBuckets() {
+            PLAYERS_BY_TIER.LEGENDARY = [];
+            PLAYERS_BY_TIER.MYTHIC = [];
+            PLAYERS_BY_TIER.EPIC = [];
+            PLAYERS_BY_TIER.SUPERRARE = [];
+            PLAYERS_BY_TIER.RARE = [];
+            Object.keys(PLAYER_MAP).forEach(k => delete PLAYER_MAP[k]);
+
+            PLAYER_DATABASE.forEach(p => {
+                p.sellPrice = TIER_META[p.tier].sellPrice;
+                PLAYERS_BY_TIER[p.tier].push(p);
+                PLAYER_MAP[p.id] = p;
+            });
+
+            const total = PLAYER_DATABASE.length;
+            const sub = document.getElementById('header-roster-subtitle');
+            if (sub) sub.textContent = `Tuck Shop Lottery & ${total.toLocaleString()}-Player Football Packs`;
+
+            TIER_ORDER.forEach(t => {
+                const count = PLAYERS_BY_TIER[t].length;
+                const titleEl = document.getElementById(`odds-title-${t}`);
+                const badgeEl = document.getElementById(`odds-badge-${t}`);
+                const meta = TIER_META[t];
+                if (titleEl) {
+                    const prettyName = t === 'SUPERRARE' ? 'Super Rare' : t.charAt(0) + t.slice(1).toLowerCase();
+                    titleEl.textContent = `${meta.icon} ${prettyName} (${count} Players)`;
+                }
+                if (badgeEl) {
+                    badgeEl.textContent = `${Number(packDropRates[t]).toFixed(2).replace(/\.00$/, '.0')}%`;
+                }
+            });
+        }
+
+        function saveAdminConfig() {
+            try {
+                const config = {
+                    packDropRates,
+                    customAddedPlayers: PLAYER_DATABASE.filter(p => p.isCustom),
+                    tierOverrides: {},
+                    deletedIds: Array.from(deletedPlayerIds)
+                };
+                PLAYER_DATABASE.forEach(p => {
+                    if (!p.isCustom && p.originalTier && p.tier !== p.originalTier) {
+                        config.tierOverrides[p.id] = { tier: p.tier, ovr: p.ovr };
+                    }
+                });
+                localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(config));
+            } catch (e) {}
+        }
+
+        const deletedPlayerIds = new Set();
+
+        TIER_ORDER.forEach((tier, tierIdx) => {
+            const usedNames = new Set();
+
+            // 1. Add handcrafted stars first
+            BASE_ROSTER[tier].forEach(([name, club, pos, ovr]) => {
+                usedNames.add(name);
+                const playerObj = {
+                    id: globalPlayerId++,
+                    name,
+                    club,
+                    pos,
+                    ovr,
+                    tier,
+                    originalTier: tier,
+                    sellPrice: TIER_META[tier].sellPrice
+                };
+                PLAYER_DATABASE.push(playerObj);
+            });
+
+            // 2. Deterministically fill up to exactly 500 players per tier
+            const cfg = TIER_ERA_CONFIG[tier];
+            let seed = (tierIdx + 1) * 7919;
+            let countInTier = BASE_ROSTER[tier].length;
+            while (countInTier < 500) {
+                seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+                const fn = HISTORIC_FIRST_NAMES[seed % HISTORIC_FIRST_NAMES.length];
+                seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+                const ln = HISTORIC_LAST_NAMES[seed % HISTORIC_LAST_NAMES.length];
+                const era = cfg.eras[seed % cfg.eras.length];
+                const clubBase = cfg.clubs[(seed >> 3) % cfg.clubs.length];
+                const pos = POSITIONS[(seed >> 5) % POSITIONS.length];
+                const ovr = cfg.minOvr + (seed % (cfg.maxOvr - cfg.minOvr + 1));
+
+                let candidateName = `${fn} ${ln} (${era})`;
+                if (usedNames.has(candidateName)) {
+                    candidateName = `${fn} ${ln} #${countInTier + 1}`;
+                }
+                usedNames.add(candidateName);
+
+                const playerObj = {
+                    id: globalPlayerId++,
+                    name: candidateName,
+                    club: `${clubBase} • ${era}`,
+                    pos,
+                    ovr,
+                    tier,
+                    originalTier: tier,
+                    sellPrice: TIER_META[tier].sellPrice
+                };
+                PLAYER_DATABASE.push(playerObj);
+                countInTier++;
+            }
+        });
+
+        // Apply saved Admin overrides (drop rates, rarity promotions, custom players, deletions)
+        (function loadAdminConfig() {
+            try {
+                const raw = localStorage.getItem(ADMIN_SETTINGS_KEY);
+                if (raw) {
+                    const cfg = JSON.parse(raw);
+                    if (cfg.packDropRates) {
+                        TIER_ORDER.forEach(t => {
+                            if (typeof cfg.packDropRates[t] === 'number') {
+                                packDropRates[t] = cfg.packDropRates[t];
+                            }
+                        });
+                    }
+                    if (Array.isArray(cfg.deletedIds)) {
+                        cfg.deletedIds.forEach(id => deletedPlayerIds.add(Number(id)));
+                        for (let i = PLAYER_DATABASE.length - 1; i >= 0; i--) {
+                            if (deletedPlayerIds.has(PLAYER_DATABASE[i].id)) {
+                                PLAYER_DATABASE.splice(i, 1);
+                            }
+                        }
+                    }
+                    if (cfg.tierOverrides && typeof cfg.tierOverrides === 'object') {
+                        PLAYER_DATABASE.forEach(p => {
+                            const ov = cfg.tierOverrides[p.id];
+                            if (ov && TIER_META[ov.tier]) {
+                                p.tier = ov.tier;
+                                if (typeof ov.ovr === 'number') p.ovr = ov.ovr;
+                            }
+                        });
+                    }
+                    if (Array.isArray(cfg.customAddedPlayers)) {
+                        cfg.customAddedPlayers.forEach(cp => {
+                            if (cp && cp.name && TIER_META[cp.tier]) {
+                                if (cp.id >= globalPlayerId) globalPlayerId = cp.id + 1;
+                                PLAYER_DATABASE.unshift({
+                                    id: cp.id,
+                                    name: cp.name,
+                                    club: cp.club || 'Custom XI',
+                                    pos: cp.pos || 'ST',
+                                    ovr: Number(cp.ovr) || TIER_META[cp.tier].defaultOvr,
+                                    tier: cp.tier,
+                                    isCustom: true,
+                                    sellPrice: TIER_META[cp.tier].sellPrice
+                                });
+                            }
+                        });
+                    }
+                }
+            } catch (e) {}
+            rebuildTierBuckets();
+        })();
+
+        // =====================================================================
+        // 3. WEB AUDIO SYNTHESIZER (NO EXTERNAL SOUND URLS)
+        // =====================================================================
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.1, gainVal = 0.1) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playCoinSound() {
+            playTone(987.77, 'sine', 0.08, 0.12);
+            setTimeout(() => playTone(1318.51, 'sine', 0.16, 0.12), 70);
+        }
+
+        function playWinFanfare(isGrand = false) {
+            const notes = isGrand ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99];
+            notes.forEach((n, idx) => {
+                setTimeout(() => playTone(n, 'triangle', 0.22, 0.14), idx * 90);
+            });
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // =====================================================================
+        // 4. WALLET, TOAST & ONCE-PER-DAY CHECK-IN (PER USER)
+        // =====================================================================
+        function getTodayDateKey() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function getCheckInStorageKey() {
+            return `dual_draw_daily_checkin_v2_${currentUser}`;
+        }
+
+        function hasCheckedInToday() {
+            try {
+                return localStorage.getItem(getCheckInStorageKey()) === getTodayDateKey();
+            } catch (e) {
+                return Boolean(window[`_checkedIn_${currentUser}`]);
+            }
+        }
+
+        function updateCheckInUI() {
+            const claimed = hasCheckedInToday();
+            const topBtn = document.getElementById('checkin-btn');
+            const topIcon = document.getElementById('checkin-icon');
+            const topLabel = document.getElementById('checkin-label');
+            const secBtn = document.getElementById('checkin-btn-secondary');
+
+            if (claimed) {
+                if (topBtn) {
+                    topBtn.disabled = true;
+                    topBtn.className = 'px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-not-allowed opacity-75';
+                }
+                if (topIcon) topIcon.textContent = '✅';
+                if (topLabel) topLabel.textContent = 'Checked In Today';
+                if (secBtn) {
+                    secBtn.disabled = true;
+                    secBtn.textContent = '✅ Daily Check-In Claimed Today';
+                    secBtn.className = 'py-2.5 px-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 font-bold text-xs cursor-not-allowed';
+                }
+            } else {
+                if (topBtn) {
+                    topBtn.disabled = false;
+                    topBtn.className = 'px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
+                }
+                if (topIcon) topIcon.textContent = '📅';
+                if (topLabel) topLabel.textContent = 'Check-In +$500';
+                if (secBtn) {
+                    secBtn.disabled = false;
+                    secBtn.textContent = '📅 Daily Check-In (+$500)';
+                    secBtn.className = 'py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition cursor-pointer';
+                }
+            }
+        }
+
+        function updateWalletUI() {
+            const formatted = `$${walletBalance.toLocaleString()}`;
+            const el = document.getElementById('wallet-balance');
+            const modalEl = document.getElementById('modal-wallet-display');
+            if (el) el.textContent = formatted;
+            if (modalEl) modalEl.textContent = formatted;
+        }
+
+        function showToast(message, icon = '💰', borderClass = 'border-emerald-400/60') {
+            const banner = document.getElementById('toast-banner');
+            const content = document.getElementById('toast-content');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-message').textContent = message;
+            content.className = `px-5 py-3.5 rounded-2xl bg-slate-900/95 border ${borderClass} text-white shadow-2xl flex items-center gap-3 text-sm font-bold backdrop-blur-md`;
+
+            banner.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                banner.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                banner.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => banner.classList.add('hidden'), 300);
+            }, 2600);
+        }
+
+        function claimDailyCheckIn() {
+            if (hasCheckedInToday()) {
+                playTone(220, 'sawtooth', 0.2, 0.12);
+                showToast(`${currentUser} already claimed today’s Check-In! Come back tomorrow or sell cards.`, '⏳', 'border-amber-400');
+                updateCheckInUI();
+                return;
+            }
+
+            try {
+                localStorage.setItem(getCheckInStorageKey(), getTodayDateKey());
+            } catch (e) {
+                window[`_checkedIn_${currentUser}`] = true;
+            }
+
+            walletBalance += 500;
+            saveCurrentUserState();
+            updateWalletUI();
+            updateCheckInUI();
+            playCoinSound();
+            showToast(`Daily Check-In Claimed for ${currentUser}! +$500 added.`, '✅', 'border-emerald-400');
+        }
+
+        // =====================================================================
+        // 5. MODE SWITCHING
+        // =====================================================================
+        function switchMode(mode) {
+            const tuckSec = document.getElementById('section-tuckshop');
+            const footSec = document.getElementById('section-football');
+            const tabTuck = document.getElementById('tab-tuckshop');
+            const tabFoot = document.getElementById('tab-football');
+
+            if (mode === 'tuckshop') {
+                tuckSec.classList.remove('hidden');
+                tuckSec.classList.add('grid');
+                footSec.classList.add('hidden');
+                footSec.classList.remove('grid');
+
+                tabTuck.className = 'py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-lg';
+                tabFoot.className = 'py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-800/70';
+            } else {
+                footSec.classList.remove('hidden');
+                footSec.classList.add('grid');
+                tuckSec.classList.add('hidden');
+                tuckSec.classList.remove('grid');
+
+                tabFoot.className = 'py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg';
+                tabTuck.className = 'py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer text-slate-300 hover:text-white hover:bg-slate-800/70';
+            }
+        }
+
+        // =====================================================================
+        // 6. TUCK SHOP MEGA LOTTERY (10-SECOND DRAW: 60% LOSS / 40% WIN)
+        // =====================================================================
+        const TUCK_PRIZES = [
+            { id: 'VIP', emoji: '👑', title: 'All-Year Free Food VIP Pass!', desc: 'JACKPOT (0.01%) — Unlimited Tuck Shop for 1 Year!', isWin: true, isGrand: true },
+            { id: 'VOUCHER', emoji: '🎟️', title: 'Tuck Shop Access Voucher!', desc: 'WINNER (39.99%) — Show this pass for instant Tuck Shop entry!', isWin: true, isGrand: false },
+            { id: 'THANKS', emoji: '🍀', title: 'Thanks for Participating', desc: '60.0% — No prize this spin, try again!', isWin: false, isGrand: false }
+        ];
+
+        function rollTuckPrize() {
+            const r = Math.random();
+            if (r < 0.0001) return TUCK_PRIZES[0]; // 0.01%
+            if (r < 0.4000) return TUCK_PRIZES[1]; // 39.99% (Total 40% win)
+            return TUCK_PRIZES[2];                 // 60.0%
+        }
+
+        function startTuckDraw(count) {
+            if (tuckInterval) return;
+
+            const results = [];
+            for (let i = 0; i < count; i++) {
+                results.push(rollTuckPrize());
+            }
+
+            tuckSkipRequested = false;
+            const durationMs = 10000;
+            const startTime = performance.now();
+            let lastCycleIdx = -1;
+
+            document.getElementById('btn-tuck-1').disabled = true;
+            document.getElementById('btn-tuck-5').disabled = true;
+            document.getElementById('tuck-countdown-badge').classList.remove('hidden');
+            document.getElementById('tuck-progress-wrap').classList.remove('hidden');
+
+            tuckInterval = setInterval(() => {
+                const elapsed = performance.now() - startTime;
+                const remaining = Math.max(0, (durationMs - elapsed) / 1000);
+                const pct = Math.min(100, (elapsed / durationMs) * 100);
+
+                document.getElementById('tuck-timer-text').textContent = `${remaining.toFixed(1)}s`;
+                document.getElementById('tuck-progress-bar').style.width = `${pct}%`;
+
+                const cycleIdx = Math.floor(elapsed / 140) % TUCK_PRIZES.length;
+                if (cycleIdx !== lastCycleIdx) {
+                    lastCycleIdx = cycleIdx;
+                    const preview = TUCK_PRIZES[cycleIdx];
+                    document.getElementById('tuck-stage-emoji').textContent = preview.emoji;
+                    document.getElementById('tuck-stage-title').textContent = preview.title;
+                    document.getElementById('tuck-stage-desc').textContent = 'Spinning the Tuck Shop prize drum...';
+                    playTone(320 + cycleIdx * 110, 'sine', 0.05, 0.06);
+                }
+
+                if (elapsed >= durationMs || tuckSkipRequested) {
+                    clearInterval(tuckInterval);
+                    tuckInterval = null;
+                    finalizeTuckDraw(results);
+                }
+            }, 50);
+        }
+
+        function skipTuckDraw() {
+            tuckSkipRequested = true;
+        }
+
+        function finalizeTuckDraw(results) {
+            document.getElementById('btn-tuck-1').disabled = false;
+            document.getElementById('btn-tuck-5').disabled = false;
+            document.getElementById('tuck-countdown-badge').classList.add('hidden');
+            document.getElementById('tuck-progress-wrap').classList.add('hidden');
+
+            const best = results.find(r => r.isGrand) || results.find(r => r.isWin) || results[0];
+            document.getElementById('tuck-stage-emoji').textContent = best.emoji;
+            document.getElementById('tuck-stage-title').textContent = best.title;
+            document.getElementById('tuck-stage-desc').textContent = best.desc;
+
+            tuckTotalSpins += results.length;
+            const winsInBatch = results.filter(r => r.isWin).length;
+            tuckTotalWins += winsInBatch;
+
+            saveCurrentUserState();
+            document.getElementById('tuck-total-spins').textContent = tuckTotalSpins;
+            document.getElementById('tuck-win-counter').textContent = `${tuckTotalWins} Wins`;
+
+            // Prepend History
+            const histList = document.getElementById('tuck-history-list');
+            if (tuckTotalSpins === results.length) histList.innerHTML = '';
+
+            results.forEach(item => {
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-2.5 rounded-xl border ${item.isWin ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200' : 'bg-slate-800/70 border-slate-700 text-slate-400'}`;
+                row.innerHTML = `
+                    <span class="font-bold flex items-center gap-2"><span>${item.emoji}</span> ${item.title}</span>
+                    <span class="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded ${item.isWin ? 'bg-emerald-400 text-slate-950' : 'bg-slate-700 text-slate-300'}">${item.isWin ? 'WIN' : 'TRY AGAIN'}</span>
+                `;
+                histList.prepend(row);
+            });
+
+            // Render Modal Items
+            const modalContainer = document.getElementById('tuck-modal-items');
+            modalContainer.innerHTML = results.map(item => `
+                <div class="p-4 rounded-2xl border text-left flex items-center gap-3.5 ${item.isGrand ? 'bg-amber-500/20 border-amber-400' : item.isWin ? 'bg-emerald-500/15 border-emerald-400/50' : 'bg-slate-800/80 border-slate-700'}">
+                    <div class="text-3xl">${item.emoji}</div>
+                    <div>
+                        <h4 class="font-black text-white text-sm sm:text-base">${item.title}</h4>
+                        <p class="text-xs text-slate-300 mt-0.5">${item.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('tuck-result-modal').classList.remove('hidden');
+
+            if (winsInBatch > 0) {
+                playWinFanfare(results.some(r => r.isGrand));
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: results.some(r => r.isGrand) ? 160 : 80, spread: 70, origin: { y: 0.6 } });
+                }
+            } else {
+                playTone(240, 'triangle', 0.25, 0.08);
+            }
+        }
+
+        function closeTuckModal() {
+            document.getElementById('tuck-result-modal').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // 7. FOOTBALL STAR CARD PACKS (5-SECOND WALKOUT & SELL SYSTEM)
+        // =====================================================================
+        function rollSinglePlayer() {
+            const weights = TIER_ORDER.map(t => Math.max(0, Number(packDropRates[t]) || 0));
+            const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+            let chosenTier = 'RARE';
+            if (totalWeight > 0) {
+                let r = Math.random() * totalWeight;
+                for (let i = 0; i < TIER_ORDER.length; i++) {
+                    if (r < weights[i]) {
+                        chosenTier = TIER_ORDER[i];
+                        break;
+                    }
+                    r -= weights[i];
+                }
+            }
+
+            // Fallback if chosen tier currently has 0 players
+            let pool = PLAYERS_BY_TIER[chosenTier];
+            if (!pool || pool.length === 0) {
+                pool = PLAYER_DATABASE;
+            }
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function openFootballPacks(count) {
+            if (packInterval) return;
+
+            const totalCost = count * 10;
+            if (walletBalance < totalCost) {
+                playTone(190, 'sawtooth', 0.25, 0.12);
+                showToast(`Not enough cash! Need $${totalCost}. Claim Check-In or sell cards in your Binder!`, '💸', 'border-rose-500');
+                return;
+            }
+
+            walletBalance -= totalCost;
+            saveCurrentUserState();
+            updateWalletUI();
+
+            const pulledPlayers = [];
+            for (let i = 0; i < count; i++) {
+                pulledPlayers.push(rollSinglePlayer());
+            }
+
+            packSkipRequested = false;
+            const durationMs = 5000;
+            const startTime = performance.now();
+            let lastTick = 0;
+
+            document.getElementById('btn-pack-1').disabled = true;
+            document.getElementById('btn-pack-5').disabled = true;
+            document.getElementById('foil-pack-visual').classList.add('pack-shaking');
+            document.getElementById('pack-status-banner').classList.remove('hidden');
+            document.getElementById('pack-progress-wrap').classList.remove('hidden');
+
+            packInterval = setInterval(() => {
+                const elapsed = performance.now() - startTime;
+                const remaining = Math.max(0, (durationMs - elapsed) / 1000);
+                const pct = Math.min(100, (elapsed / durationMs) * 100);
+
+                document.getElementById('pack-timer-text').textContent = `${remaining.toFixed(1)}s`;
+                document.getElementById('pack-progress-bar').style.width = `${pct}%`;
+
+                const phaseLabel = document.getElementById('pack-phase-label');
+                if (remaining > 3.2) {
+                    phaseLabel.textContent = '⚡ Charging Foil Seal...';
+                } else if (remaining > 1.5) {
+                    phaseLabel.textContent = '✂️ Slicing Pack Top...';
+                } else {
+                    phaseLabel.textContent = '🏟️ Stadium Tunnel Walkout...';
+                }
+
+                if (elapsed - lastTick > 220) {
+                    lastTick = elapsed;
+                    playTone(260 + pct * 4.5, 'triangle', 0.06, 0.06);
+                }
+
+                if (elapsed >= durationMs || packSkipRequested) {
+                    clearInterval(packInterval);
+                    packInterval = null;
+                    finalizeFootballPacks(pulledPlayers);
+                }
+            }, 50);
+        }
+
+        function skipPackAnimation() {
+            packSkipRequested = true;
+        }
+
+        function finalizeFootballPacks(pulledPlayers) {
+            document.getElementById('btn-pack-1').disabled = false;
+            document.getElementById('btn-pack-5').disabled = false;
+            document.getElementById('foil-pack-visual').classList.remove('pack-shaking');
+            document.getElementById('pack-status-banner').classList.add('hidden');
+            document.getElementById('pack-progress-wrap').classList.add('hidden');
+
+            packsTotalOpened += pulledPlayers.length;
+            document.getElementById('pack-total-opened').textContent = packsTotalOpened;
+
+            currentRevealedBatch = pulledPlayers.map((p, idx) => {
+                const prevOwned = ownedCards[p.id] || 0;
+                ownedCards[p.id] = prevOwned + 1;
+                return {
+                    revealIdx: idx,
+                    player: p,
+                    isDuplicate: prevOwned > 0,
+                    sold: false
+                };
+            });
+
+            saveCurrentUserState();
+            updateBinderBadge();
+            renderPackRevealModal();
+            document.getElementById('pack-reveal-modal').classList.remove('hidden');
+
+            const hasTopTier = pulledPlayers.some(p => p.tier === 'LEGENDARY' || p.tier === 'MYTHIC' || p.tier === 'EPIC');
+            playWinFanfare(pulledPlayers.some(p => p.tier === 'LEGENDARY' || p.tier === 'MYTHIC'));
+            if (hasTopTier && typeof confetti === 'function') {
+                confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
+            }
+        }
+
+        function renderPackRevealModal() {
+            const grid = document.getElementById('pack-reveal-grid');
+            grid.innerHTML = currentRevealedBatch.map(entry => {
+                const p = entry.player;
+                const meta = TIER_META[p.tier];
+                const totalNow = ownedCards[p.id] || 0;
+
+                if (entry.sold) {
+                    return `
+                        <div class="rounded-2xl p-4 bg-slate-800/60 border border-slate-700 flex flex-col items-center justify-center text-center min-h-[190px]">
+                            <span class="text-2xl mb-1">💵</span>
+                            <p class="font-extrabold text-emerald-400 text-sm">Sold ${p.name}</p>
+                            <p class="text-xs text-slate-400 mt-1">+$${p.sellPrice} added to wallet</p>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="card-pop tier-${p.tier} rounded-2xl p-4 flex flex-col justify-between text-white shadow-xl">
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-2">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase ${meta.badgeBg}">
+                                    ${meta.icon} ${meta.label}
+                                </span>
+                                <span class="font-sport text-lg font-black">${p.ovr} OVR</span>
+                            </div>
+                            <h4 class="font-sport text-xl font-bold uppercase leading-tight">${p.name}</h4>
+                            <p class="text-xs text-white/80 mt-0.5">${p.club} • ${p.pos}</p>
+                            <div class="mt-2 inline-block px-2 py-0.5 rounded bg-black/35 text-[10px] font-bold">
+                                ${entry.isDuplicate ? `♻️ DUPLICATE (Owned: x${totalNow})` : `✨ NEW CARD (Owned: x${totalNow})`}
+                            </div>
+                        </div>
+
+                        <button onclick="sellSingleRevealedCard(${entry.revealIdx})" class="mt-4 w-full py-2 px-3 rounded-xl bg-slate-950/80 hover:bg-slate-950 text-emerald-300 font-extrabold text-xs border border-emerald-400/40 transition cursor-pointer">
+                            💰 Sell Player (+$${p.sellPrice})
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            const unsoldCount = currentRevealedBatch.filter(e => !e.sold).length;
+            const sellAllBtn = document.getElementById('btn-sell-all-revealed');
+            if (sellAllBtn) {
+                sellAllBtn.disabled = unsoldCount === 0;
+                sellAllBtn.classList.toggle('opacity-50', unsoldCount === 0);
+            }
+        }
+
+        function sellSingleRevealedCard(revealIdx) {
+            const entry = currentRevealedBatch[revealIdx];
+            if (!entry || entry.sold) return;
+
+            const p = entry.player;
+            if ((ownedCards[p.id] || 0) > 0) {
+                ownedCards[p.id] -= 1;
+                if (ownedCards[p.id] <= 0) delete ownedCards[p.id];
+            }
+
+            entry.sold = true;
+            walletBalance += p.sellPrice;
+            saveCurrentUserState();
+            updateWalletUI();
+            updateBinderBadge();
+            renderPackRevealModal();
+            playCoinSound();
+            showToast(`Sold ${p.name} for +$${p.sellPrice}!`, '💵');
+        }
+
+        function sellAllRevealedCards() {
+            let totalEarned = 0;
+            currentRevealedBatch.forEach(entry => {
+                if (!entry.sold) {
+                    const p = entry.player;
+                    if ((ownedCards[p.id] || 0) > 0) {
+                        ownedCards[p.id] -= 1;
+                        if (ownedCards[p.id] <= 0) delete ownedCards[p.id];
+                    }
+                    entry.sold = true;
+                    totalEarned += p.sellPrice;
+                }
+            });
+
+            if (totalEarned > 0) {
+                walletBalance += totalEarned;
+                saveCurrentUserState();
+                updateWalletUI();
+                updateBinderBadge();
+                renderPackRevealModal();
+                playCoinSound();
+                showToast(`Sold all pulled cards for +$${totalEarned}!`, '💰');
+            }
+        }
+
+        function closePackRevealModal() {
+            document.getElementById('pack-reveal-modal').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // 8. COLLECTION BINDER & SELL SYSTEM
+        // =====================================================================
+        function updateBinderBadge() {
+            const validOwnedIds = Object.keys(ownedCards).filter(id => Boolean(PLAYER_MAP[id]));
+            const uniqueCount = validOwnedIds.length;
+            const totalRoster = Math.max(1, PLAYER_DATABASE.length);
+            const pct = ((uniqueCount / totalRoster) * 100).toFixed(2);
+
+            document.getElementById('binder-count-badge').textContent = `${uniqueCount}/${totalRoster}`;
+            document.getElementById('sidebar-completion-text').textContent = `${uniqueCount.toLocaleString()} / ${totalRoster.toLocaleString()} (${pct}%)`;
+            document.getElementById('sidebar-completion-bar').style.width = `${Math.min(100, Number(pct))}%`;
+
+            const sub = document.getElementById('binder-subtitle');
+            if (sub) sub.textContent = `${currentUser}'s Binder — Collected: ${uniqueCount.toLocaleString()} / ${totalRoster.toLocaleString()} Unique Players (${pct}%)`;
+        }
+
+        function openBinderModal() {
+            updateBinderBadge();
+            renderBinderGrid();
+            document.getElementById('binder-modal').classList.remove('hidden');
+        }
+
+        function closeBinderModal() {
+            document.getElementById('binder-modal').classList.add('hidden');
+        }
+
+        function setBinderFilter(filter) {
+            binderFilter = filter;
+            ['OWNED', 'ALL', 'LEGENDARY', 'MYTHIC', 'EPIC', 'SUPERRARE', 'RARE'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                if (!btn) return;
+                if (f === filter) {
+                    btn.className = 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white cursor-pointer';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 cursor-pointer';
+                }
+            });
+            renderBinderGrid();
+        }
+
+        function renderBinderGrid() {
+            const grid = document.getElementById('binder-grid');
+            const query = (document.getElementById('binder-search-input')?.value || '').trim().toLowerCase();
+            let list = PLAYER_DATABASE;
+
+            if (binderFilter === 'OWNED') {
+                list = PLAYER_DATABASE.filter(p => (ownedCards[p.id] || 0) > 0);
+            } else if (binderFilter !== 'ALL') {
+                list = PLAYER_DATABASE.filter(p => p.tier === binderFilter);
+            }
+
+            if (query) {
+                list = list.filter(p =>
+                    p.name.toLowerCase().includes(query) ||
+                    p.club.toLowerCase().includes(query) ||
+                    p.pos.toLowerCase().includes(query)
+                );
+            }
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-sm">No matching players in this view yet. Open some Football Card Packs!</div>`;
+                return;
+            }
+
+            // Cap DOM render to 250 cards per view for smooth scrolling across 2,500 players
+            const displaySlice = list.slice(0, 250);
+            const overflowNote = list.length > 250
+                ? `<div class="col-span-full text-center py-2 text-xs text-slate-400 bg-slate-950/60 rounded-xl border border-slate-800">Showing first 250 of ${list.length.toLocaleString()} players — use the search bar above to find specific historic or current stars.</div>`
+                : '';
+
+            grid.innerHTML = overflowNote + displaySlice.map(p => {
+                const count = ownedCards[p.id] || 0;
+                const meta = TIER_META[p.tier];
+
+                if (count === 0) {
+                    return `
+                        <div class="rounded-2xl p-3.5 bg-slate-950/80 border border-slate-800 opacity-55 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1">
+                                    <span>${meta.icon} ${meta.label}</span>
+                                    <span>${p.ovr} OVR</span>
+                                </div>
+                                <p class="font-bold text-slate-300 text-sm">${p.name}</p>
+                                <p class="text-[11px] text-slate-500">${p.club} • ${p.pos}</p>
+                            </div>
+                            <div class="mt-3 text-[10px] font-extrabold uppercase text-slate-500">🔒 Uncollected</div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="tier-${p.tier} rounded-2xl p-3.5 text-white flex flex-col justify-between shadow-lg">
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-1.5">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase ${meta.badgeBg}">${meta.icon} ${meta.label}</span>
+                                <span class="px-2 py-0.5 rounded bg-black/50 text-[10px] font-extrabold">Owned: x${count}</span>
+                            </div>
+                            <h4 class="font-sport text-lg font-bold uppercase leading-tight">${p.name}</h4>
+                            <p class="text-[11px] text-white/80">${p.club} • ${p.pos} • ${p.ovr} OVR</p>
+                        </div>
+
+                        <button onclick="sellFromBinder(${p.id})" class="mt-3 w-full py-1.5 px-2.5 rounded-xl bg-slate-950/85 hover:bg-slate-950 text-emerald-300 font-extrabold text-[11px] border border-emerald-400/40 transition cursor-pointer">
+                            💰 Sell 1 Copy (+$${p.sellPrice})
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function sellFromBinder(playerId) {
+            const count = ownedCards[playerId] || 0;
+            if (count <= 0) return;
+
+            const p = PLAYER_MAP[playerId];
+            ownedCards[playerId] = count - 1;
+            if (ownedCards[playerId] <= 0) delete ownedCards[playerId];
+
+            walletBalance += p.sellPrice;
+            saveCurrentUserState();
+            updateWalletUI();
+            updateBinderBadge();
+            renderBinderGrid();
+            playCoinSound();
+            showToast(`Sold 1x ${p.name} for +$${p.sellPrice}!`, '💵');
+        }
+
+        function sellAllDuplicates() {
+            let totalEarned = 0;
+            let copiesSold = 0;
+
+            Object.keys(ownedCards).forEach(idStr => {
+                const id = Number(idStr);
+                const p = PLAYER_MAP[id];
+                if (!p) {
+                    delete ownedCards[id];
+                    return;
+                }
+                const count = ownedCards[id] || 0;
+                if (count > 1) {
+                    const extra = count - 1;
+                    ownedCards[id] = 1;
+                    totalEarned += extra * p.sellPrice;
+                    copiesSold += extra;
+                }
+            });
+
+            if (copiesSold === 0) {
+                showToast('No extra duplicate copies to sell right now!', 'ℹ️', 'border-sky-400');
+                return;
+            }
+
+            walletBalance += totalEarned;
+            saveCurrentUserState();
+            updateWalletUI();
+            updateBinderBadge();
+            renderBinderGrid();
+            playCoinSound();
+            showToast(`Sold ${copiesSold} duplicate cards for +$${totalEarned}!`, '💰');
+        }
+
+        // =====================================================================
+        // 9. ADMIN PANEL FUNCTIONS (yang ONLY: EDIT ODDS, PROMOTE, ADD, DELETE)
+        // =====================================================================
+        function openAdminModal() {
+            if (!VALID_USERS[currentUser]?.isAdmin) {
+                showToast('Access Denied: Only yang can access Admin Panel.', '🔒', 'border-rose-500');
+                return;
+            }
+            TIER_ORDER.forEach(t => {
+                const input = document.getElementById(`admin-rate-${t}`);
+                if (input) input.value = packDropRates[t];
+            });
+            updateAdminOddsSum();
+            switchAdminTab('odds');
+            document.getElementById('admin-modal').classList.remove('hidden');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function switchAdminTab(tab) {
+            ['odds', 'players', 'add', 'gift'].forEach(t => {
+                const btn = document.getElementById(`admin-tab-${t}`);
+                const view = document.getElementById(`admin-view-${t}`);
+                if (!btn || !view) return;
+                if (t === tab) {
+                    btn.className = 'px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs sm:text-sm cursor-pointer';
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm cursor-pointer';
+                    view.classList.add('hidden');
+                }
+            });
+            if (tab === 'players') renderAdminPlayerList();
+            if (tab === 'gift') renderAdminGiftList();
+        }
+
+        function updateAdminOddsSum() {
+            let sum = 0;
+            TIER_ORDER.forEach(t => {
+                const val = parseFloat(document.getElementById(`admin-rate-${t}`)?.value || '0');
+                if (!isNaN(val) && val >= 0) sum += val;
+            });
+            const badge = document.getElementById('admin-odds-sum-badge');
+            if (badge) {
+                badge.textContent = `Total: ${sum.toFixed(2)}%`;
+                badge.className = Math.abs(sum - 100) < 0.01
+                    ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    : 'px-3 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/40';
+            }
+        }
+
+        function saveAdminOdds() {
+            if (!VALID_USERS[currentUser]?.isAdmin) return;
+            const nextRates = {};
+            let total = 0;
+            TIER_ORDER.forEach(t => {
+                const val = Math.max(0, parseFloat(document.getElementById(`admin-rate-${t}`)?.value || '0') || 0);
+                nextRates[t] = val;
+                total += val;
+            });
+
+            if (total <= 0) {
+                showToast('At least one rarity must have probability > 0%!', '⚠️', 'border-rose-500');
+                return;
+            }
+
+            // Normalize to 100% if sum differs slightly
+            TIER_ORDER.forEach(t => {
+                packDropRates[t] = Number(((nextRates[t] / total) * 100).toFixed(4));
+                const input = document.getElementById(`admin-rate-${t}`);
+                if (input) input.value = packDropRates[t];
+            });
+
+            updateAdminOddsSum();
+            rebuildTierBuckets();
+            saveAdminConfig();
+            playCoinSound();
+            showToast('Admin updated Pack Drop Rates successfully!', '🎲', 'border-amber-400');
+        }
+
+        function resetAdminOddsDefault() {
+            packDropRates = { LEGENDARY: 0.05, MYTHIC: 0.20, EPIC: 3.75, SUPERRARE: 16.0, RARE: 80.0 };
+            TIER_ORDER.forEach(t => {
+                const input = document.getElementById(`admin-rate-${t}`);
+                if (input) input.value = packDropRates[t];
+            });
+            updateAdminOddsSum();
+            rebuildTierBuckets();
+            saveAdminConfig();
+            showToast('Drop rates reset to default (0.05% / 0.20% / 3.75% / 16% / 80%).', '↺', 'border-sky-400');
+        }
+
+        function setAdminGodModeOdds() {
+            packDropRates = { LEGENDARY: 25, MYTHIC: 25, EPIC: 25, SUPERRARE: 15, RARE: 10 };
+            TIER_ORDER.forEach(t => {
+                const input = document.getElementById(`admin-rate-${t}`);
+                if (input) input.value = packDropRates[t];
+            });
+            updateAdminOddsSum();
+            rebuildTierBuckets();
+            saveAdminConfig();
+            showToast('Boosted Top-Tier Odds Preset Applied!', '👑', 'border-amber-400');
+        }
+
+        function setAdminPlayerFilter(filter) {
+            adminPlayerFilter = filter;
+            ['ALL', 'LEGENDARY', 'MYTHIC', 'EPIC', 'SUPERRARE', 'RARE'].forEach(f => {
+                const btn = document.getElementById(`adm-filter-${f}`);
+                if (!btn) return;
+                btn.className = f === filter
+                    ? 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 cursor-pointer'
+                    : 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 cursor-pointer';
+            });
+            renderAdminPlayerList();
+        }
+
+        function renderAdminPlayerList() {
+            const container = document.getElementById('admin-player-list');
+            const query = (document.getElementById('admin-player-search')?.value || '').trim().toLowerCase();
+
+            let list = PLAYER_DATABASE;
+            if (adminPlayerFilter !== 'ALL') {
+                list = list.filter(p => p.tier === adminPlayerFilter);
+            }
+            if (query) {
+                list = list.filter(p =>
+                    p.name.toLowerCase().includes(query) ||
+                    p.club.toLowerCase().includes(query) ||
+                    p.pos.toLowerCase().includes(query)
+                );
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">No players match your filter.</div>`;
+                return;
+            }
+
+            const slice = list.slice(0, 150);
+            const note = list.length > 150
+                ? `<div class="text-center py-1.5 text-[11px] text-slate-400 bg-slate-950/70 rounded-xl border border-slate-800">Showing top 150 of ${list.length.toLocaleString()} players — type a name in search to find anyone immediately.</div>`
+                : '';
+
+            container.innerHTML = note + slice.map(p => {
+                const meta = TIER_META[p.tier];
+                return `
+                    <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div class="min-w-[180px]">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase ${meta.badgeBg}">${meta.icon} ${meta.label}</span>
+                                <span class="font-bold text-white text-sm">${p.name}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${p.club} • ${p.pos} • ${p.ovr} OVR • Sell: $${p.sellPrice}</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <label class="text-[11px] text-slate-400 font-bold">Tier:</label>
+                            <select onchange="adminChangePlayerTier(${p.id}, this.value)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white cursor-pointer">
+                                <option value="RARE" ${p.tier === 'RARE' ? 'selected' : ''}>🌱 Rare ($40)</option>
+                                <option value="SUPERRARE" ${p.tier === 'SUPERRARE' ? 'selected' : ''}>💎 Super Rare ($80)</option>
+                                <option value="EPIC" ${p.tier === 'EPIC' ? 'selected' : ''}>⚡ Epic ($150)</option>
+                                <option value="MYTHIC" ${p.tier === 'MYTHIC' ? 'selected' : ''}>🔥 Mythic ($300)</option>
+                                <option value="LEGENDARY" ${p.tier === 'LEGENDARY' ? 'selected' : ''}>👑 Legendary ($600)</option>
+                            </select>
+
+                            <button onclick="adminDeletePlayer(${p.id})" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300 font-extrabold text-xs cursor-pointer" title="Delete Player">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function adminChangePlayerTier(playerId, newTier) {
+            if (!VALID_USERS[currentUser]?.isAdmin) return;
+            const p = PLAYER_MAP[playerId];
+            if (!p || !TIER_META[newTier]) return;
+
+            p.tier = newTier;
+            p.ovr = TIER_META[newTier].defaultOvr;
+            p.sellPrice = TIER_META[newTier].sellPrice;
+
+            rebuildTierBuckets();
+            saveAdminConfig();
+            updateBinderBadge();
+            renderAdminPlayerList();
+            playCoinSound();
+            showToast(`Updated ${p.name} to ${TIER_META[newTier].label}!`, TIER_META[newTier].icon, 'border-amber-400');
+        }
+
+        function adminDeletePlayer(playerId) {
+            if (!VALID_USERS[currentUser]?.isAdmin) return;
+            const idx = PLAYER_DATABASE.findIndex(p => p.id === playerId);
+            if (idx === -1) return;
+
+            const removed = PLAYER_DATABASE[idx];
+            PLAYER_DATABASE.splice(idx, 1);
+            if (!removed.isCustom) {
+                deletedPlayerIds.add(playerId);
+            }
+            delete ownedCards[playerId];
+
+            rebuildTierBuckets();
+            saveAdminConfig();
+            saveCurrentUserState();
+            updateBinderBadge();
+            renderAdminPlayerList();
+            playTone(240, 'sawtooth', 0.15, 0.1);
+            showToast(`Deleted ${removed.name} from the game.`, '🗑️', 'border-rose-500');
+        }
+
+        function handleAdminAddPlayer(event) {
+            event.preventDefault();
+            if (!VALID_USERS[currentUser]?.isAdmin) return;
+
+            const name = document.getElementById('add-player-name').value.trim();
+            const club = document.getElementById('add-player-club').value.trim();
+            const pos = document.getElementById('add-player-pos').value;
+            const ovr = Math.min(99, Math.max(50, parseInt(document.getElementById('add-player-ovr').value, 10) || 88));
+            const tier = document.getElementById('add-player-tier').value;
+
+            if (!name || !club || !TIER_META[tier]) return;
+
+            const newPlayer = {
+                id: globalPlayerId++,
+                name,
+                club,
+                pos,
+                ovr,
+                tier,
+                isCustom: true,
+                sellPrice: TIER_META[tier].sellPrice
+            };
+
+            PLAYER_DATABASE.unshift(newPlayer);
+            rebuildTierBuckets();
+            saveAdminConfig();
+            updateBinderBadge();
+
+            document.getElementById('add-player-name').value = '';
+            document.getElementById('add-player-club').value = '';
+            playWinFanfare(false);
+            showToast(`Added ${name} (${TIER_META[tier].label}) to the roster!`, '➕', 'border-emerald-400');
+            switchAdminTab('players');
+        }
+
+        function getTargetUserProfile(targetUsername) {
+            let profile = {
+                walletBalance: 500,
+                tuckTotalSpins: 0,
+                tuckTotalWins: 0,
+                packsTotalOpened: 0,
+                ownedCards: {}
+            };
+            try {
+                const raw = localStorage.getItem(getUserStorageKey(targetUsername));
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    profile = { ...profile, ...parsed };
+                    if (!profile.ownedCards || typeof profile.ownedCards !== 'object') {
+                        profile.ownedCards = {};
+                    }
+                }
+            } catch (e) {}
+            return profile;
+        }
+
+        function setAdminGiftFilter(filter) {
+            adminGiftFilter = filter;
+            ['ALL', 'LEGENDARY', 'MYTHIC', 'EPIC', 'SUPERRARE', 'RARE'].forEach(f => {
+                const btn = document.getElementById(`gift-filter-${f}`);
+                if (!btn) return;
+                btn.className = f === filter
+                    ? 'px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 cursor-pointer'
+                    : 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 cursor-pointer';
+            });
+            renderAdminGiftList();
+        }
+
+        function renderAdminGiftList() {
+            const container = document.getElementById('admin-gift-list');
+            const statsEl = document.getElementById('gift-george-stats');
+            const query = (document.getElementById('admin-gift-search')?.value || '').trim().toLowerCase();
+            const onlyMissing = document.getElementById('gift-only-missing-chk')?.checked ?? true;
+
+            const georgeProfile = getTargetUserProfile('george');
+            const georgeOwnedMap = georgeProfile.ownedCards || {};
+            const georgeUniqueCount = Object.keys(georgeOwnedMap).filter(id => Boolean(PLAYER_MAP[id]) && georgeOwnedMap[id] > 0).length;
+
+            if (statsEl) {
+                statsEl.textContent = `george currently owns ${georgeUniqueCount.toLocaleString()} / ${PLAYER_DATABASE.length.toLocaleString()} cards (${(PLAYER_DATABASE.length - georgeUniqueCount).toLocaleString()} missing).`;
+            }
+
+            let list = PLAYER_DATABASE;
+            if (onlyMissing) {
+                list = list.filter(p => !(georgeOwnedMap[p.id] > 0));
+            }
+            if (adminGiftFilter !== 'ALL') {
+                list = list.filter(p => p.tier === adminGiftFilter);
+            }
+            if (query) {
+                list = list.filter(p =>
+                    p.name.toLowerCase().includes(query) ||
+                    p.club.toLowerCase().includes(query) ||
+                    p.pos.toLowerCase().includes(query)
+                );
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">No cards match your filter (george may already own all cards in this filter!).</div>`;
+                return;
+            }
+
+            const slice = list.slice(0, 150);
+            const note = list.length > 150
+                ? `<div class="text-center py-1.5 text-[11px] text-slate-400 bg-slate-950/70 rounded-xl border border-slate-800">Showing top 150 of ${list.length.toLocaleString()} players — search any name to gift george instantly.</div>`
+                : '';
+
+            container.innerHTML = note + slice.map(p => {
+                const meta = TIER_META[p.tier];
+                const georgeCount = georgeOwnedMap[p.id] || 0;
+                return `
+                    <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div class="min-w-[180px]">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase ${meta.badgeBg}">${meta.icon} ${meta.label}</span>
+                                <span class="font-bold text-white text-sm">${p.name}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${p.club} • ${p.pos} • ${p.ovr} OVR • Value: $${p.sellPrice}</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-1 rounded-lg text-[11px] font-bold ${georgeCount > 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                                ${georgeCount > 0 ? `george owns: x${georgeCount}` : 'Not owned by george'}
+                            </span>
+                            <button onclick="adminGiftCardToGeorge(${p.id})" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:from-sky-300 hover:to-indigo-400 text-slate-950 font-black text-xs shadow cursor-pointer">
+                                🎁 Gift to george
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function adminGiftCardToGeorge(playerId) {
+            if (!VALID_USERS[currentUser]?.isAdmin) return;
+            const p = PLAYER_MAP[playerId];
+            if (!p) return;
+
+            const georgeProfile = getTargetUserProfile('george');
+            georgeProfile.ownedCards[playerId] = (georgeProfile.ownedCards[playerId] || 0) + 1;
+
+            try {
+                localStorage.setItem(getUserStorageKey('george'), JSON.stringify(georgeProfile));
+            } catch (e) {}
+
+            renderAdminGiftList();
+            playWinFanfare(p.tier === 'LEGENDARY' || p.tier === 'MYTHIC');
+            showToast(`Gifted ${p.name} (${TIER_META[p.tier].label}) to george's Binder!`, '🎁', 'border-sky-400');
+        }
+
+        // =====================================================================
+        // 10. INITIALIZATION
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateWalletUI();
+            updateBinderBadge();
+            updateCheckInUI();
+        });
+    </script>
+</body>
+</html>
